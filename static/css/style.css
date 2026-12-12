@@ -861,7 +861,7 @@ main {
 
 .media-cover {
   position: relative;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 1 / 1.414;
   display: flex;
   align-items: flex-end;
   padding: 1.1rem;
@@ -869,6 +869,10 @@ main {
   background-size: cover;
   background-position: center;
   border-bottom: 1px solid var(--rule);
+}
+
+.page-giornalino .media-cover.has-image {
+  background: #ffffff;
 }
 
 .page-podcast .media-cover {
@@ -882,10 +886,12 @@ main {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: top center;
 }
 
 .page-podcast .media-cover.has-image img {
   object-fit: contain;
+  object-position: center;
 }
 
 .media-catalog[data-view="list"] .media-cover {

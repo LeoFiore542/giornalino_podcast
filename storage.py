@@ -174,6 +174,39 @@ def _file_sha256(path: Path | None) -> str | None:
         return None
 
 
+def _ensure_pdf_cover(folder: Path, pdf_name: str, cover_name: str | None) -> str | None:
+    """Render page 1 of the issue PDF to cover.jpg if no cover image exists yet."""
+    if cover_name and (folder / cover_name).is_file():
+        return cover_name
+
+    # Reuse any existing cover.* image in the folder before generating a new one.
+    for ext in (".jpg", ".jpeg", ".png", ".webp"):
+        existing = folder / f"cover{ext}"
+        if existing.is_file():
+            return existing.name
+
+    pdf_path = folder / pdf_name
+    if not pdf_path.is_file() or pdf_path.suffix.lower() != ".pdf":
+        return cover_name
+
+    target_name = "cover.jpg"
+    target_path = folder / target_name
+    try:
+        import pymupdf
+
+        with pymupdf.open(pdf_path) as doc:
+            if doc.page_count < 1:
+                return cover_name
+            page = doc[0]
+            # Target ~900px width for crisp retina cards without heavy files.
+            scale = min(2.0, max(1.0, 900.0 / max(page.rect.width, 1.0)))
+            pix = page.get_pixmap(matrix=pymupdf.Matrix(scale, scale), alpha=False)
+            pix.save(str(target_path), jpg_quality=86)
+        return target_name if target_path.is_file() else cover_name
+    except Exception:
+        return cover_name
+
+
 def _item_from_folder(
     kind: str,
     folder: Path,
@@ -193,6 +226,8 @@ def _item_from_folder(
     default_file = MAIN_FILE[kind]
     file_name = _safe_name(meta.get("file") or default_file) or default_file
     cover_name = _safe_name(meta.get("cover"))
+    if kind == "giornalino":
+        cover_name = _ensure_pdf_cover(folder, file_name, cover_name)
     date = str(meta.get("date") or "")
     default_cover = "cover-spring" if kind == "giornalino" else "cover-mic"
     cover_class = str(meta.get("cover_class") or default_cover)
