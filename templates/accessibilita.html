@@ -1,54 +1,61 @@
 {% extends "base.html" %}
 
 {% block title %}Accessibilità — Voci dal corridoio{% endblock %}
-{% block body_class %}page-catalog page-legal{% endblock %}
+{% block meta_description %}Dichiarazione di accessibilità del sito Voci dal corridoio del Liceo Scientifico Statale Antonio Labriola.{% endblock %}
+{% block body_class %}page-legal{% endblock %}
 
 {% block content %}
-<article class="legal">
-  <header class="legal-header reveal">
-    <p class="catalog-kicker">Dichiarazione</p>
-    <h1>Accessibilità</h1>
-  </header>
+<section class="page-head">
+  <div class="container page-head-inner reveal">
+    <div class="page-head-copy">
+      <h1>Accessibilità</h1>
+      <p class="page-lead">Dichiarazione di conformità e misure adottate.</p>
+    </div>
+  </div>
+</section>
 
-  <div class="legal-body reveal">
-    <h2>Impegno</h2>
-    <p>
-      Il <strong>L.S.S. Antonio Labriola</strong> si impegna a rendere accessibile il sito
-      <em>Voci dal corridoio</em>, in conformità alla normativa vigente in materia di accessibilità
-      e ai criteri WCAG 2.1 livello AA, per quanto applicabile.
-    </p>
+<article class="legal-wrap">
+  <div class="container">
+    <div class="legal-body reveal">
+      <h2>Impegno</h2>
+      <p>
+        Il <strong>L.S.S. Antonio Labriola</strong> si impegna a rendere accessibile il sito
+        <em>Voci dal corridoio</em>, in conformità alla normativa vigente in materia di accessibilità
+        e ai criteri WCAG 2.1 livello AA, per quanto applicabile.
+      </p>
 
-    <h2>Stato di conformità</h2>
-    <p>
-      Dichiarazione attuale: <strong>parzialmente conforme</strong>.
-      Il sito è in evoluzione; alcune verifiche automatiche e manuali restano da completare.
-    </p>
+      <h2>Stato di conformità</h2>
+      <p>
+        Dichiarazione attuale: <strong>parzialmente conforme</strong>.
+        Il sito è in evoluzione; alcune verifiche automatiche e manuali restano da completare.
+      </p>
 
-    <h2>Misure già presenti</h2>
-    <ul>
-      <li>lingua della pagina impostata in italiano;</li>
-      <li>struttura con titoli e aree di navigazione (header, nav, main, footer);</li>
-      <li>link “Salta al contenuto”;</li>
-      <li>indicatori di focus visibili;</li>
-      <li>rispetto di <code>prefers-reduced-motion</code> per le animazioni.</li>
-    </ul>
+      <h2>Misure già presenti</h2>
+      <ul>
+        <li>lingua della pagina impostata in italiano;</li>
+        <li>struttura semantica con titoli e aree di navigazione (<code>header</code>, <code>nav</code>, <code>main</code>, <code>footer</code>);</li>
+        <li>link «Salta al contenuto»;</li>
+        <li>indicatori di focus visibili ad alto contrasto;</li>
+        <li>rispetto di <code>prefers-reduced-motion</code> per le animazioni.</li>
+      </ul>
 
-    <h2>Limitazioni note</h2>
-    <ul>
-      <li>alcune copertine o media potrebbero richiedere testi alternativi più completi;</li>
-      <li>audit con lettori di schermo ancora da approfondire.</li>
-    </ul>
+      <h2>Limitazioni note</h2>
+      <ul>
+        <li>alcuni documenti PDF o contenuti multimediali potrebbero richiedere trascrizioni o testi alternativi più completi;</li>
+        <li>audit approfondito con lettori di schermo ancora in corso.</li>
+      </ul>
 
-    <h2>Contatti</h2>
-    <p>
-      Per segnalazioni sull’accessibilità del sito:<br>
-      <strong>L.S.S. Antonio Labriola</strong><br>
-      Email: <a href="mailto:rmps010004@istruzione.it">rmps010004@istruzione.it</a><br>
-      Tel. 06-121.128.005
-    </p>
+      <h2>Contatti</h2>
+      <p>
+        Per segnalazioni sull’accessibilità del sito:<br>
+        <strong>L.S.S. Antonio Labriola</strong><br>
+        Email: <a href="mailto:rmps010004@istruzione.it">rmps010004@istruzione.it</a><br>
+        Tel. 06-121.128.005
+      </p>
 
-    <h2>Aggiornamento</h2>
-    <p>Dichiarazione aggiornata a settembre 2026 (autovalutazione).</p>
+      <h2>Aggiornamento</h2>
+      <p>Dichiarazione aggiornata a settembre 2026 (autovalutazione).</p>
+    </div>
   </div>
 </article>
 {% endblock %}

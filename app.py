@@ -11,7 +11,17 @@ app.secret_key = os.environ.get("SECRET_KEY", "voci-dal-corridoio-dev-change-me"
 
 @app.route("/")
 def index():
-    return render_template("index.html")
+    giornalini = list_giornalini()
+    podcast_sections = list_podcast_sections()
+    podcast_total = sum(len(section["episodes"]) for section in podcast_sections)
+    redazione_count = len(list_redazione())
+    return render_template(
+        "index.html",
+        giornalini=giornalini,
+        podcast_sections=podcast_sections,
+        podcast_total=podcast_total,
+        redazione_count=redazione_count,
+    )
 
 
 @app.route("/giornalino")

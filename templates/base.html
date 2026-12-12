@@ -3,31 +3,48 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>{% block title %}Voci dal corridoio{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}Voci dal corridoio: il giornalino scolastico e il podcast degli studenti del Liceo Scientifico Statale Antonio Labriola.{% endblock %}">
+  <title>{% block title %}Voci dal corridoio — L.S.S. Antonio Labriola{% endblock %}</title>
   <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
   <link rel="icon" href="{{ url_for('static', filename='favicon.png') }}" type="image/png" sizes="32x32">
   <link rel="apple-touch-icon" href="{{ url_for('static', filename='favicon.png') }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500;1,6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body class="{% block body_class %}{% endblock %}">
   <a class="skip-link" href="#contenuto-principale">Salta al contenuto</a>
 
-  <div class="dev-banner" role="status">
-    <span class="dev-banner-full">Sito in fase di sviluppo — contenuti e funzionalità sono provvisori.</span>
-    <span class="dev-banner-short">Sito in fase di sviluppo</span>
+  <div class="top-strip">
+    <div class="container top-strip-inner">
+      <p class="top-strip-school">Liceo Scientifico Statale «Antonio Labriola»</p>
+      <span class="top-strip-status" role="status">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span class="status-full">Versione in sviluppo</span>
+        <span class="status-short">In sviluppo</span>
+      </span>
+    </div>
   </div>
 
   <header class="site-header">
-    <a class="brand" href="{{ url_for('index') }}">Voci dal corridoio</a>
-    <nav class="site-nav" aria-label="Principale">
-      <a href="{{ url_for('index') }}" class="{% if request.endpoint == 'index' %}is-active{% endif %}">Home</a>
-      <a href="{{ url_for('giornalino') }}" class="{% if request.endpoint == 'giornalino' %}is-active{% endif %}">Giornalino</a>
-      <a href="{{ url_for('podcast') }}" class="{% if request.endpoint == 'podcast' %}is-active{% endif %}">Podcast</a>
-      <a href="{{ url_for('chi_siamo') }}" class="{% if request.endpoint == 'chi_siamo' %}is-active{% endif %}">Chi siamo</a>
-    </nav>
+    <div class="container header-inner">
+      <a class="brand" href="{{ url_for('index') }}">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="6" fill="#102438"/>
+          <rect x="2.25" y="2.25" width="27.5" height="27.5" rx="4.5" fill="none" stroke="#f7f5ef" stroke-opacity="0.2" stroke-width="1"/>
+          <path fill="#f7f5ef" d="M8.5 9.5h2.7l3.3 9.7 3.3-9.7h2.7l-4.7 13h-2.6l-4.7-13z"/>
+          <circle cx="22.8" cy="20.6" r="2.2" fill="#2ea86a"/>
+        </svg>
+        <span class="brand-name">Voci dal corridoio</span>
+      </a>
+      <nav class="site-nav" aria-label="Navigazione principale">
+        <a href="{{ url_for('index') }}" class="{% if request.endpoint == 'index' %}is-active{% endif %}"{% if request.endpoint == 'index' %} aria-current="page"{% endif %}>Home</a>
+        <a href="{{ url_for('giornalino') }}" class="{% if request.endpoint == 'giornalino' %}is-active{% endif %}"{% if request.endpoint == 'giornalino' %} aria-current="page"{% endif %}>Giornalino</a>
+        <a href="{{ url_for('podcast') }}" class="{% if request.endpoint == 'podcast' %}is-active{% endif %}"{% if request.endpoint == 'podcast' %} aria-current="page"{% endif %}>Podcast</a>
+        <a href="{{ url_for('chi_siamo') }}" class="{% if request.endpoint == 'chi_siamo' %}is-active{% endif %}"{% if request.endpoint == 'chi_siamo' %} aria-current="page"{% endif %}>Chi siamo</a>
+      </nav>
+    </div>
   </header>
 
   <main id="contenuto-principale">
@@ -35,10 +52,10 @@
   </main>
 
   <footer class="site-footer">
-    <div class="footer-inner">
+    <div class="container footer-inner">
       <div class="footer-copy-block">
-        <p class="footer-copy">Giornalino e podcast del liceo scientifico statale Antonio Labriola</p>
-        <p class="footer-credit">Sito a cura di: Leonardo Fiorini — <a href="mailto:fiorini.leonardo.12@gmail.com">fiorini.leonardo.12@gmail.com</a></p>
+        <p class="footer-copy">Voci dal corridoio · L.S.S. Antonio Labriola</p>
+        <p class="footer-credit">A cura di Leonardo Fiorini — <a href="mailto:fiorini.leonardo.12@gmail.com">fiorini.leonardo.12@gmail.com</a></p>
       </div>
       <nav class="footer-nav" aria-label="Informazioni legali">
         <a href="{{ url_for('privacy') }}">Privacy</a>
@@ -52,19 +69,16 @@
     id="cookie-banner"
     class="cookie-banner"
     role="dialog"
-    aria-labelledby="cookie-banner-title"
-    aria-describedby="cookie-banner-desc"
+    aria-label="Informativa cookie tecnici"
     hidden
   >
     <div class="cookie-banner-inner">
-      <p id="cookie-banner-title" class="cookie-banner-title">Cookie tecnici</p>
-      <p id="cookie-banner-desc">
-        Questo sito usa solo cookie/memorizzazioni tecniche necessarie al funzionamento
-        (es. preferenze di visualizzazione). Nessun cookie di profilazione.
-        <a href="{{ url_for('note_legali') }}">Note legali</a> ·
-        <a href="{{ url_for('privacy') }}">Privacy</a>
+      <p class="cookie-banner-text">
+        <strong>Solo cookie tecnici:</strong> memorizziamo solo le preferenze di visualizzazione in locale, senza profilazione.
+        <a href="{{ url_for('privacy') }}">Privacy</a> ·
+        <a href="{{ url_for('note_legali') }}">Note legali</a>
       </p>
-      <button type="button" class="btn btn-primary cookie-accept" id="cookie-accept">Ho capito</button>
+      <button type="button" class="btn btn-small cookie-accept" id="cookie-accept">Ho capito</button>
     </div>
   </div>
 

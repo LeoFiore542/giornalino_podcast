@@ -1,23 +1,30 @@
 {% extends "base.html" %}
 
 {% block title %}Note legali — Voci dal corridoio{% endblock %}
-{% block body_class %}page-catalog page-legal{% endblock %}
+{% block meta_description %}Note legali del sito Voci dal corridoio del Liceo Scientifico Statale Antonio Labriola.{% endblock %}
+{% block body_class %}page-legal{% endblock %}
 
 {% block content %}
-<article class="legal">
-  <header class="legal-header reveal">
-    <p class="catalog-kicker">Informazioni</p>
-    <h1>Note legali</h1>
-  </header>
+<section class="page-head">
+  <div class="container page-head-inner reveal">
+    <div class="page-head-copy">
+      <h1>Note legali</h1>
+      <p class="page-lead">Condizioni d’uso e informazioni editoriali del sito.</p>
+    </div>
+  </div>
+</section>
 
-  <div class="legal-body reveal">
-    <p>
-      Questo sito pubblica contenuti informativi e multimediali.
-      <strong>Non salva dati</strong> degli utenti in nessun modo e non usa cookie di profilazione.
-    </p>
-    <p>
-      Maggiori dettagli nella pagina <a href="{{ url_for('privacy') }}">Privacy</a>.
-    </p>
+<article class="legal-wrap">
+  <div class="container">
+    <div class="legal-body reveal">
+      <p>
+        Questo sito pubblica contenuti informativi, articoli e puntate audio a cura della redazione studentesca.
+        <strong>Non salva dati</strong> degli utenti in alcun modo e non utilizza cookie di profilazione.
+      </p>
+      <p>
+        Maggiori dettagli sono disponibili nella pagina <a href="{{ url_for('privacy') }}">Privacy</a>.
+      </p>
+    </div>
   </div>
 </article>
 {% endblock %}

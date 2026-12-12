@@ -8,6 +8,7 @@ Layout:
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from datetime import datetime
@@ -139,7 +140,42 @@ def _cover_style(cover_url: str | None, cover_class: str) -> str:
     return " ".join(classes)
 
 
-def _item_from_folder(kind: str, folder: Path, *, rel_slug: str | None = None) -> dict | None:
+def _strip_redundant_prefix(title: str, prefixes: tuple[str, ...]) -> str:
+    """Remove leading label like 'Lista 1 - ' when already shown in the item badge."""
+    cleaned = title.strip()
+    for prefix in prefixes:
+        pattern = rf"^{re.escape(prefix)}\s*(?:[-–—:|·]\s*)(.+)$"
+        match = re.match(pattern, cleaned, flags=re.IGNORECASE)
+        if match:
+            rest = match.group(1).strip()
+            if len(rest) >= 2 and (
+                (rest[0] == "'" and rest[-1] == "'")
+                or (rest[0] == '"' and rest[-1] == '"')
+                or (rest[0] == "«" and rest[-1] == "»")
+                or (rest[0] == "“" and rest[-1] == "”")
+            ):
+                rest = rest[1:-1].strip()
+            if rest:
+                return rest
+    return cleaned
+
+
+def _file_sha256(path: Path | None) -> str | None:
+    if path is None or not path.is_file():
+        return None
+    try:
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+    except OSError:
+        return None
+
+
+def _item_from_folder(
+    kind: str,
+    folder: Path,
+    *,
+    rel_slug: str | None = None,
+    category_slug: str = "",
+) -> dict | None:
     meta = _load_meta(folder)
     if not meta:
         return None
@@ -157,12 +193,16 @@ def _item_from_folder(kind: str, folder: Path, *, rel_slug: str | None = None) -
     cover_class = str(meta.get("cover_class") or default_cover)
     file_url = _file_url(kind, safe_rel, file_name)
     cover_url = _file_url(kind, safe_rel, cover_name)
+    cover_path = (folder / cover_name) if (cover_name and (folder / cover_name).is_file()) else None
+    raw_title = str(meta.get("title") or folder.name).strip()
 
     item = {
         "slug": safe_rel,
         "kind": kind,
-        "title": str(meta.get("title") or folder.name),
-        "description": str(meta.get("description") or ""),
+        "title": raw_title,
+        "display_title": raw_title,
+        "badge_label": "",
+        "description": str(meta.get("description") or "").strip(),
         "date": date,
         "date_label": date_label_it(date) if date else "",
         "cover_class": cover_class,
@@ -173,13 +213,41 @@ def _item_from_folder(kind: str, folder: Path, *, rel_slug: str | None = None) -
         "file_url": file_url,
         "file_ready": file_url is not None,
         "cover_ready": cover_url is not None,
+        "_cover_hash": _file_sha256(cover_path),
     }
 
     if kind == "giornalino":
-        item["volume"] = int(meta.get("volume") or 0)
+        volume = int(meta.get("volume") or 0)
+        item["volume"] = volume
+        if volume > 0:
+            item["badge_label"] = f"Vol. {volume:02d}"
+            item["display_title"] = _strip_redundant_prefix(
+                raw_title,
+                (f"Volume {volume}", f"Vol. {volume}", f"Vol. {volume:02d}", f"Numero {volume}"),
+            )
+            if item["display_title"].lower() in {f"volume {volume}", f"vol. {volume}", f"vol. {volume:02d}"}:
+                item["badge_label"] = ""
     else:
-        item["episode"] = int(meta.get("episode") or 0)
-        item["duration"] = str(meta.get("duration") or "")
+        episode = int(meta.get("episode") or 0)
+        item["episode"] = episode
+        item["duration"] = str(meta.get("duration") or "").strip()
+        if episode > 0:
+            if category_slug == "speciale-elezioni":
+                item["badge_label"] = f"Lista {episode}"
+                item["display_title"] = _strip_redundant_prefix(
+                    raw_title,
+                    (f"Lista {episode}", f"Lista {episode:02d}"),
+                )
+                if item["display_title"].lower() in {f"lista {episode}", f"lista {episode:02d}"}:
+                    item["badge_label"] = ""
+            else:
+                item["badge_label"] = f"Ep. {episode:02d}"
+                item["display_title"] = _strip_redundant_prefix(
+                    raw_title,
+                    (f"Episodio {episode}", f"Ep. {episode}", f"Ep. {episode:02d}", f"Puntata {episode}"),
+                )
+                if item["display_title"].lower() in {f"episodio {episode}", f"ep. {episode}", f"ep. {episode:02d}"}:
+                    item["badge_label"] = ""
 
     return item
 
@@ -225,6 +293,16 @@ def list_episodi() -> list[dict]:
     return items
 
 
+def _detect_shared_cover(episodes: list[dict]) -> str | None:
+    """Return a shared cover URL if multiple episodes use the exact same cover image."""
+    if len(episodes) < 2:
+        return None
+    hashes = {ep.get("_cover_hash") for ep in episodes}
+    if len(hashes) == 1 and None not in hashes:
+        return episodes[0].get("cover_url")
+    return None
+
+
 def list_podcast_sections() -> list[dict]:
     """Podcast grouped by category. Top-level episodes use title 'Episodi'."""
     root = MEDIA_ROOT / "podcast"
@@ -244,18 +322,20 @@ def list_podcast_sections() -> list[dict]:
             if not child.is_dir() or child.name.startswith("."):
                 continue
             rel = f"{folder.name}/{child.name}"
-            item = _item_from_folder("podcast", child, rel_slug=rel)
+            item = _item_from_folder("podcast", child, rel_slug=rel, category_slug=folder.name)
             if item:
                 child_items.append(item)
 
         if child_items:
             child_items.sort(key=lambda x: (x["date"], x["episode"]))
             cat = _load_category(folder)
+            shared_cover = _detect_shared_cover(child_items)
             sections.append(
                 {
                     "slug": cat["slug"],
                     "title": cat["title"],
                     "description": cat["description"],
+                    "shared_cover_url": shared_cover,
                     "episodes": child_items,
                 }
             )
@@ -273,6 +353,7 @@ def list_podcast_sections() -> list[dict]:
                 "slug": "",
                 "title": "Episodi",
                 "description": "",
+                "shared_cover_url": _detect_shared_cover(general_items),
                 "episodes": general_items,
             }
         )
@@ -284,17 +365,18 @@ def resolve_media_file(kind: str, relpath: str) -> Path | None:
     """Resolve media/<kind>/<relpath> where relpath includes folders + filename."""
     if kind not in {"giornalino", "podcast"}:
         return None
-    safe_rel = _safe_relpath(relpath)
-    if not safe_rel:
+    raw = str(relpath or "").strip().replace("\\", "/").strip("/")
+    if not raw or ".." in raw.split("/"):
         return None
-    parts = safe_rel.split("/")
+    parts = [p for p in raw.split("/") if p]
     if len(parts) < 2:
         return None
     *dir_parts, filename = parts
+    safe_dir = _safe_relpath("/".join(dir_parts))
     safe_file = _safe_name(filename)
-    if not safe_file:
+    if not safe_dir or not safe_file:
         return None
-    folder = MEDIA_ROOT / kind / Path(*dir_parts)
+    folder = MEDIA_ROOT / kind / Path(*safe_dir.split("/"))
     path = (folder / safe_file).resolve()
     root = (MEDIA_ROOT / kind).resolve()
     try:

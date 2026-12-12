@@ -1,4 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img">
-  <rect width="32" height="32" rx="7" fill="#0a2e36"/>
-  <path fill="#c8f542" d="M8 16c0-1.1.9-2 2-2s2 .9 2 2-.9 2-2 2-2-.9-2-2zm5.2 0c0-2.5 1.6-4.5 3.8-4.5S20.8 13.5 20.8 16s-1.6 4.5-3.8 4.5S13.2 18.5 13.2 16zm5.5 0c0-3.9 2.4-7 5.5-7 .4 0 .8.3.8.8s-.4.8-.8.8c-2.2 0-3.9 2.4-3.9 5.4s1.7 5.4 3.9 5.4c.4 0 .8.3.8.8s-.4.8-.8.8c-3.1 0-5.5-3.1-5.5-7z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Voci dal corridoio">
+  <rect width="32" height="32" rx="7" fill="#102438"/>
+  <rect x="2.25" y="2.25" width="27.5" height="27.5" rx="5.25" fill="none" stroke="#f7f5ef" stroke-opacity="0.2" stroke-width="1"/>
+  <path fill="#f7f5ef" d="M8.5 9.5h2.7l3.3 9.7 3.3-9.7h2.7l-4.7 13h-2.6l-4.7-13z"/>
+  <circle cx="22.8" cy="20.6" r="2.2" fill="#2ea86a"/>
 </svg>

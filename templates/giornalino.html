@@ -1,60 +1,92 @@
 {% extends "base.html" %}
 
 {% block title %}Giornalino — Voci dal corridoio{% endblock %}
+{% block meta_description %}Archivio dei numeri in PDF del giornalino scolastico Voci dal corridoio del Liceo Scientifico Antonio Labriola.{% endblock %}
 {% block body_class %}page-catalog page-giornalino{% endblock %}
 
 {% block content %}
-<section class="catalog-hero">
-  <div class="catalog-hero-atmosphere" aria-hidden="true"></div>
-  <div class="catalog-hero-inner reveal">
-    <p class="catalog-kicker">Archivio</p>
-    <h1>Giornalino</h1>
-    <p class="catalog-lead">I numeri della rivista scolastica, con copertina, volume e data di uscita.</p>
+<section class="page-head">
+  <div class="container page-head-inner reveal">
+    <div class="page-head-copy">
+      <h1>Giornalino</h1>
+      <p class="page-lead">L’archivio dei numeri della rivista studentesca, da leggere e scaricare in PDF.</p>
+    </div>
+    {% if items %}
+    <span class="page-head-meta">{{ items|length }} {{ 'numero' if items|length == 1 else 'numeri' }}</span>
+    {% endif %}
   </div>
 </section>
 
 <section class="catalog" aria-label="Numeri del giornalino">
-  <div class="catalog-toolbar reveal">
-    <p class="catalog-count">{{ items|length }} numeri</p>
-    <div class="view-toggle" role="group" aria-label="Modalità di visualizzazione">
-      <button type="button" class="view-btn is-active" data-view="grid" aria-pressed="true">
-        <span class="view-icon" aria-hidden="true">▦</span> Griglia
-      </button>
-      <button type="button" class="view-btn" data-view="list" aria-pressed="false">
-        <span class="view-icon" aria-hidden="true">☰</span> Elenco
-      </button>
-    </div>
-  </div>
-
-  <div class="media-catalog" data-view="grid">
-    {% for item in items %}
-    <article class="media-card reveal">
-      <div
-        class="{{ item.cover_style }}"
-        {% if item.cover_url %}style="background-image: url('{{ item.cover_url }}');"{% endif %}
-        aria-hidden="true"
-      >
-        <span class="cover-mark">Vol. {{ "%02d"|format(item.volume) }}</span>
+  <div class="container">
+    {% if items %}
+    <div class="catalog-toolbar reveal">
+      <p class="catalog-count">Ordine dal più recente</p>
+      <div class="view-toggle" role="group" aria-label="Modalità di visualizzazione">
+        <button type="button" class="view-btn is-active" id="giornalino-view-grid" data-view="grid" aria-pressed="true">
+          <svg class="view-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1"/>
+            <rect x="9" y="1.5" width="5.5" height="5.5" rx="1"/>
+            <rect x="1.5" y="9" width="5.5" height="5.5" rx="1"/>
+            <rect x="9" y="9" width="5.5" height="5.5" rx="1"/>
+          </svg>
+          Griglia
+        </button>
+        <button type="button" class="view-btn" id="giornalino-view-list" data-view="list" aria-pressed="false">
+          <svg class="view-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <rect x="1.5" y="2.5" width="13" height="2.2" rx="1"/>
+            <rect x="1.5" y="6.9" width="13" height="2.2" rx="1"/>
+            <rect x="1.5" y="11.3" width="13" height="2.2" rx="1"/>
+          </svg>
+          Elenco
+        </button>
       </div>
-      <div class="media-body">
-        <div class="media-meta">
-          <span class="media-badge">Volume {{ item.volume }}</span>
-          <time datetime="{{ item.date }}">{{ item.date_label }}</time>
-        </div>
-        <h2 class="media-title">{{ item.title }}</h2>
-        <p class="media-desc">{{ item.description }}</p>
-        <div class="media-actions">
-          {% if item.file_ready %}
-          <a class="btn btn-primary btn-small" href="{{ item.file_url }}" target="_blank" rel="noopener">Apri PDF</a>
-          {% else %}
-          <span class="media-pending">PDF in arrivo</span>
+    </div>
+
+    <div class="media-catalog" data-view="grid">
+      {% for item in items %}
+      <article class="media-card reveal">
+        <div class="{{ item.cover_style }}">
+          {% if item.cover_url %}
+          <img src="{{ item.cover_url }}" alt="Copertina {{ item.display_title }}" loading="lazy">
+          {% elif item.badge_label %}
+          <span class="cover-mark" aria-hidden="true">{{ item.badge_label }}</span>
           {% endif %}
         </div>
-      </div>
-    </article>
+        <div class="media-body">
+          {% if item.badge_label or item.date_label %}
+          <div class="media-meta">
+            {% if item.badge_label %}<span class="media-badge">{{ item.badge_label }}</span>{% endif %}
+            {% if item.date_label %}<time datetime="{{ item.date }}">{{ item.date_label }}</time>{% endif %}
+          </div>
+          {% endif %}
+          <h2 class="media-title">{{ item.display_title }}</h2>
+          {% if item.description %}
+          <p class="media-desc">{{ item.description }}</p>
+          {% endif %}
+          <div class="media-actions">
+            {% if item.file_ready %}
+            <a class="btn btn-primary btn-small" href="{{ item.file_url }}" target="_blank" rel="noopener">Apri PDF</a>
+            {% else %}
+            <span class="media-pending">PDF in preparazione</span>
+            {% endif %}
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
     {% else %}
-    <p class="catalog-empty">Nessun numero in archivio.</p>
-    {% endfor %}
+    <div class="empty-state reveal">
+      <svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/>
+        <path d="M8 7h8"/>
+        <path d="M8 11h6"/>
+      </svg>
+      <h2>Nessun numero pubblicato al momento</h2>
+      <p>La redazione sta impaginando il prossimo volume della rivista. Nel frattempo puoi ascoltare le puntate del podcast.</p>
+      <a class="btn btn-primary btn-small" href="{{ url_for('podcast') }}">Vai al podcast</a>
+    </div>
+    {% endif %}
   </div>
 </section>
 {% endblock %}

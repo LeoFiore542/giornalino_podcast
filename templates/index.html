@@ -1,18 +1,166 @@
 {% extends "base.html" %}
 
-{% block title %}Voci dal corridoio — Home{% endblock %}
+{% block title %}Voci dal corridoio — Giornalino e Podcast del Liceo Labriola{% endblock %}
+{% block meta_description %}Prima pagina di Voci dal corridoio: giornalino studentesco, inchieste e podcast del Liceo Scientifico Statale Antonio Labriola.{% endblock %}
 {% block body_class %}page-home{% endblock %}
 
 {% block content %}
-<section class="hero" aria-labelledby="hero-brand">
-  <div class="hero-atmosphere" aria-hidden="true"></div>
-  <div class="hero-inner">
-    <p class="hero-brand reveal" id="hero-brand">Voci dal corridoio</p>
-    <h1 class="hero-title reveal">Il giornalino e il podcast del liceo scientifico statale Antonio Labriola</h1>
-    <p class="hero-lead reveal">Storie, interviste e voci degli studenti, in un unico posto.</p>
-    <div class="hero-actions reveal">
-      <a class="btn btn-primary" href="{{ url_for('giornalino') }}">Leggi il giornalino</a>
-      <a class="btn btn-secondary" href="{{ url_for('podcast') }}">Ascolta il podcast</a>
+{% set featured_section = podcast_sections[0] if podcast_sections else none %}
+{% set latest_issue = giornalini[0] if giornalini else none %}
+
+<section class="front-hero" aria-labelledby="front-heading">
+  <div class="container">
+    <div class="front-hero-grid{% if not featured_section and not latest_issue %} is-single{% endif %}">
+      <div class="front-intro reveal">
+        <h1 class="front-title" id="front-heading">
+          Il giornalino e il podcast degli studenti del <em>Labriola</em>
+        </h1>
+        <p class="front-lead">
+          Articoli, approfondimenti, interviste e puntate audio nati tra i banchi e i corridoi del nostro liceo scientifico.
+        </p>
+        <div class="front-actions">
+          <a class="btn btn-primary" href="{{ url_for('podcast') }}" id="cta-podcast">Ascolta il podcast</a>
+          <a class="btn btn-secondary" href="{{ url_for('giornalino') }}" id="cta-giornalino">Sfoglia il giornalino</a>
+        </div>
+      </div>
+
+      {% if featured_section %}
+      <aside class="featured-card reveal" aria-label="Speciale in evidenza">
+        <div class="featured-art">
+          {% if featured_section.shared_cover_url %}
+          <img src="{{ featured_section.shared_cover_url }}" alt="Copertina {{ featured_section.title }}" width="160" height="160">
+          {% elif featured_section.episodes and featured_section.episodes[0].cover_url %}
+          <img src="{{ featured_section.episodes[0].cover_url }}" alt="Copertina {{ featured_section.title }}" width="160" height="160">
+          {% else %}
+          <div class="featured-art-placeholder" aria-hidden="true">PC</div>
+          {% endif %}
+        </div>
+        <div class="featured-body">
+          <p class="featured-kicker">In evidenza · Podcast</p>
+          <h2 class="featured-title">{{ featured_section.title }}</h2>
+          {% if featured_section.description %}
+          <p class="featured-desc">{{ featured_section.description }}</p>
+          {% endif %}
+          <div class="featured-footer">
+            <span class="featured-count">
+              {{ featured_section.episodes|length }} {{ 'puntata' if featured_section.episodes|length == 1 else 'puntate' }}
+            </span>
+            <a class="text-link" href="{{ url_for('podcast') }}#sezione-{{ featured_section.slug or 'episodi' }}">
+              Ascolta ora <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        </div>
+      </aside>
+      {% elif latest_issue %}
+      <aside class="featured-card reveal" aria-label="Ultimo numero del giornalino">
+        <div class="featured-art">
+          {% if latest_issue.cover_url %}
+          <img src="{{ latest_issue.cover_url }}" alt="Copertina {{ latest_issue.display_title }}" width="160" height="200">
+          {% else %}
+          <div class="featured-art-placeholder" aria-hidden="true">{{ latest_issue.badge_label or 'Vol.' }}</div>
+          {% endif %}
+        </div>
+        <div class="featured-body">
+          <p class="featured-kicker">Ultimo numero · Giornalino</p>
+          <h2 class="featured-title">{{ latest_issue.display_title }}</h2>
+          {% if latest_issue.description %}
+          <p class="featured-desc">{{ latest_issue.description }}</p>
+          {% endif %}
+          <div class="featured-footer">
+            {% if latest_issue.date_label %}<span class="featured-count">{{ latest_issue.date_label }}</span>{% endif %}
+            <a class="text-link" href="{{ url_for('giornalino') }}">
+              Apri l’archivio <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        </div>
+      </aside>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="front-columns" aria-label="Ultime pubblicazioni">
+  <div class="container front-columns-grid">
+    <div class="front-col reveal">
+      <div class="front-col-head">
+        <h2 class="front-col-title">Dal Podcast</h2>
+        <a class="text-link" href="{{ url_for('podcast') }}">
+          Tutti ({{ podcast_total }}) <span aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      {% if podcast_sections %}
+      <ul class="preview-list">
+        {% for section in podcast_sections %}
+          {% for ep in section.episodes[:4] %}
+          <li class="preview-item">
+            <a class="preview-link" href="{{ url_for('podcast') }}#ep-{{ ep.slug|replace('/', '-') }}">
+              <span class="preview-main">
+                {% if ep.badge_label %}
+                <span class="preview-tag is-audio">{{ ep.badge_label }}</span>
+                {% endif %}
+                <span class="preview-name">{{ ep.display_title }}</span>
+              </span>
+              <span class="preview-meta">
+                {% if ep.duration %}{{ ep.duration }}{% elif ep.file_ready %}Audio MP3{% else %}In arrivo{% endif %}
+              </span>
+            </a>
+          </li>
+          {% endfor %}
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div class="editorial-notice">
+        <h3 class="editorial-notice-title">Nuove puntate in arrivo</h3>
+        <p>La redazione audio sta registrando i prossimi episodi.</p>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="front-col reveal">
+      <div class="front-col-head">
+        <h2 class="front-col-title">Dal Giornalino</h2>
+        <a class="text-link" href="{{ url_for('giornalino') }}">
+          Archivio{% if giornalini %} ({{ giornalini|length }}){% endif %} <span aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      {% if giornalini %}
+      <ul class="preview-list">
+        {% for issue in giornalini[:4] %}
+        <li class="preview-item">
+          <a class="preview-link" href="{% if issue.file_ready %}{{ issue.file_url }}{% else %}{{ url_for('giornalino') }}{% endif %}"{% if issue.file_ready %} target="_blank" rel="noopener"{% endif %}>
+            <span class="preview-main">
+              {% if issue.badge_label %}
+              <span class="preview-tag">{{ issue.badge_label }}</span>
+              {% endif %}
+              <span class="preview-name">{{ issue.display_title }}</span>
+            </span>
+            <span class="preview-meta">{{ issue.date_label or 'PDF' }}</span>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div class="editorial-notice">
+        <h3 class="editorial-notice-title">Primo numero in lavorazione</h3>
+        <p>La redazione sta preparando l’edizione inaugurale del giornalino. Appena pronto, il PDF sarà disponibile qui e nell’archivio.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="front-redazione" aria-label="La redazione">
+  <div class="container">
+    <div class="redazione-strip reveal">
+      <div>
+        <h2 class="redazione-strip-title">La redazione</h2>
+        <p class="redazione-strip-text">
+          Un progetto condiviso da studenti e docenti referenti del Liceo{% if redazione_count %} — {{ redazione_count }} membri attivi{% endif %}.
+        </p>
+      </div>
+      <a class="btn btn-secondary" href="{{ url_for('chi_siamo') }}">Conosci chi siamo</a>
     </div>
   </div>
 </section>

@@ -1,91 +1,122 @@
 {% extends "base.html" %}
 
 {% block title %}Podcast — Voci dal corridoio{% endblock %}
+{% block meta_description %}Ascolta le puntate, le interviste e gli speciali audio del podcast studentesco del Liceo Scientifico Antonio Labriola.{% endblock %}
 {% block body_class %}page-catalog page-podcast{% endblock %}
 
 {% block content %}
-<section class="catalog-hero">
-  <div class="catalog-hero-atmosphere" aria-hidden="true"></div>
-  <div class="catalog-hero-inner reveal">
-    <p class="catalog-kicker">Ascolta</p>
-    <h1>Podcast</h1>
-    <p class="catalog-lead">Episodi della redazione audio, con copertina, numero e data di pubblicazione.</p>
+<section class="page-head">
+  <div class="container page-head-inner reveal">
+    <div class="page-head-copy">
+      <h1>Podcast</h1>
+      <p class="page-lead">Puntate, interviste e speciali audio realizzati dalla redazione.</p>
+    </div>
+    {% if total %}
+    <span class="page-head-meta">{{ total }} {{ 'episodio' if total == 1 else 'episodi' }}</span>
+    {% endif %}
   </div>
 </section>
 
 <section class="catalog" aria-label="Episodi del podcast">
-  <div class="catalog-toolbar reveal">
-    <p class="catalog-count">{{ total }} episodi</p>
-    <div class="view-toggle" role="group" aria-label="Modalità di visualizzazione">
-      <button type="button" class="view-btn is-active" data-view="grid" aria-pressed="true">
-        <span class="view-icon" aria-hidden="true">▦</span> Griglia
-      </button>
-      <button type="button" class="view-btn" data-view="list" aria-pressed="false">
-        <span class="view-icon" aria-hidden="true">☰</span> Elenco
-      </button>
+  <div class="container">
+    {% if sections %}
+    <div class="catalog-toolbar reveal">
+      <p class="catalog-count">
+        {{ sections|length }} {{ 'rubrica' if sections|length == 1 else 'rubriche' }}
+      </p>
+      <div class="view-toggle" role="group" aria-label="Modalità di visualizzazione">
+        <button type="button" class="view-btn is-active" id="podcast-view-grid" data-view="grid" aria-pressed="true">
+          <svg class="view-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1"/>
+            <rect x="9" y="1.5" width="5.5" height="5.5" rx="1"/>
+            <rect x="1.5" y="9" width="5.5" height="5.5" rx="1"/>
+            <rect x="9" y="9" width="5.5" height="5.5" rx="1"/>
+          </svg>
+          Griglia
+        </button>
+        <button type="button" class="view-btn" id="podcast-view-list" data-view="list" aria-pressed="false">
+          <svg class="view-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <rect x="1.5" y="2.5" width="13" height="2.2" rx="1"/>
+            <rect x="1.5" y="6.9" width="13" height="2.2" rx="1"/>
+            <rect x="1.5" y="11.3" width="13" height="2.2" rx="1"/>
+          </svg>
+          Elenco
+        </button>
+      </div>
     </div>
-  </div>
 
-  {% if sections %}
-  {% for section in sections %}
-  <div class="podcast-section reveal">
-    <div class="podcast-section-head">
-      <h2 class="podcast-section-title">{{ section.title }}</h2>
-      {% if section.description %}
-      <p class="podcast-section-desc">{{ section.description }}</p>
-      {% endif %}
-    </div>
-    <div class="media-catalog" data-view="grid">
-      {% for item in section.episodes %}
-      <article class="media-card">
-        <div
-          class="{{ item.cover_style }}"
-          {% if item.cover_url %}style="background-image: url('{{ item.cover_url }}');"{% endif %}
-          aria-hidden="true"
-        >
-          <span class="cover-mark">
-            {% if section.slug == 'speciale-elezioni' %}
-            Lista {{ item.episode }}
-            {% else %}
-            Ep. {{ "%02d"|format(item.episode) }}
-            {% endif %}
-          </span>
+    {% for section in sections %}
+    <div class="podcast-section reveal" id="sezione-{{ section.slug or 'episodi' }}">
+      <div class="series-banner{% if not section.shared_cover_url %} no-cover{% endif %}">
+        {% if section.shared_cover_url %}
+        <div class="series-cover">
+          <img src="{{ section.shared_cover_url }}" alt="Copertina {{ section.title }}" width="160" height="160">
         </div>
-        <div class="media-body">
-          <div class="media-meta">
-            <span class="media-badge">
-              {% if section.slug == 'speciale-elezioni' %}
-              Lista {{ item.episode }}
-              {% else %}
-              Episodio {{ item.episode }}
-              {% endif %}
-            </span>
-            {% if item.date_label %}
-            <time datetime="{{ item.date }}">{{ item.date_label }}</time>
-            {% endif %}
+        {% endif %}
+        <div class="series-info">
+          <div class="series-meta-row">
+            {% if section.slug %}<span class="series-kicker">Speciale</span>{% endif %}
+            <span class="series-count">{{ section.episodes|length }} {{ 'puntata' if section.episodes|length == 1 else 'puntate' }}</span>
           </div>
-          <h3 class="media-title">{{ item.title }}</h3>
-          <p class="media-desc">{{ item.description }}</p>
-          {% if item.duration %}
-          <p class="media-duration">{{ item.duration }}</p>
+          <h2 class="series-title">{{ section.title }}</h2>
+          {% if section.description %}
+          <p class="series-desc">{{ section.description }}</p>
           {% endif %}
-          <div class="media-actions">
-            {% if item.file_ready %}
-            <audio class="media-audio" controls preload="none" src="{{ item.file_url }}">
-              Il tuo browser non supporta l’audio HTML5.
-            </audio>
-            {% else %}
-            <span class="media-pending">Audio in arrivo</span>
+        </div>
+      </div>
+
+      <div class="media-catalog{% if section.shared_cover_url %} is-compact{% endif %}" data-view="grid">
+        {% for item in section.episodes %}
+        <article class="media-card" id="ep-{{ item.slug|replace('/', '-') }}">
+          {% if not section.shared_cover_url %}
+          <div class="{{ item.cover_style }}">
+            {% if item.cover_url %}
+            <img src="{{ item.cover_url }}" alt="Copertina {{ item.display_title }}" loading="lazy">
+            {% elif item.badge_label %}
+            <span class="cover-mark" aria-hidden="true">{{ item.badge_label }}</span>
             {% endif %}
           </div>
-        </div>
-      </article>
-      {% endfor %}
+          {% endif %}
+          <div class="media-body">
+            <div class="episode-info">
+              {% if item.badge_label or item.date_label or item.duration %}
+              <div class="media-meta">
+                {% if item.badge_label %}<span class="media-badge">{{ item.badge_label }}</span>{% endif %}
+                {% if item.date_label %}<time datetime="{{ item.date }}">{{ item.date_label }}</time>{% endif %}
+                {% if item.duration %}<span>{{ item.duration }}</span>{% endif %}
+              </div>
+              {% endif %}
+              <h3 class="media-title">{{ item.display_title }}</h3>
+              {% if item.description %}
+              <p class="media-desc">{{ item.description }}</p>
+              {% endif %}
+            </div>
+            <div class="media-actions">
+              {% if item.file_ready %}
+              <audio class="media-audio" controls preload="metadata" src="{{ item.file_url }}" data-title="{{ item.display_title }}">
+                Il tuo browser non supporta l’audio HTML5.
+              </audio>
+              {% else %}
+              <span class="media-pending">Audio in arrivo</span>
+              {% endif %}
+            </div>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
     </div>
+    {% endfor %}
+    {% else %}
+    <div class="empty-state reveal">
+      <svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+        <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+        <line x1="12" x2="12" y1="19" y2="22"/>
+      </svg>
+      <h2>Nessun episodio in archivio</h2>
+      <p>La redazione audio sta preparando le prossime puntate.</p>
+    </div>
+    {% endif %}
   </div>
-  {% endfor %}
-  {% else %}
-  <p class="catalog-empty">Nessun episodio in archivio.</p>
-  {% endif %}
 </section>
 {% endblock %}

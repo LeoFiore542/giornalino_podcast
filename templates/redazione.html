@@ -1,43 +1,62 @@
 {% extends "base.html" %}
 
 {% block title %}Chi siamo — Voci dal corridoio{% endblock %}
+{% block meta_description %}Studenti e docenti referenti della redazione di Voci dal corridoio del Liceo Scientifico Statale Antonio Labriola.{% endblock %}
 {% block body_class %}page-catalog page-redazione{% endblock %}
 
 {% block content %}
-<section class="catalog-hero">
-  <div class="catalog-hero-atmosphere" aria-hidden="true"></div>
-  <div class="catalog-hero-inner reveal">
-    <p class="catalog-kicker">Il team</p>
-    <h1>Chi siamo</h1>
-    <p class="catalog-lead">Studenti e docenti che curano il giornalino e il podcast del Liceo.</p>
+<section class="page-head">
+  <div class="container page-head-inner reveal">
+    <div class="page-head-copy">
+      <h1>Chi siamo</h1>
+      <p class="page-lead">Studenti e docenti che curano il giornalino e il podcast del Liceo.</p>
+    </div>
+    {% set total_members = (docenti|length) + (studenti|length) %}
+    {% if total_members %}
+    <span class="page-head-meta">{{ total_members }} {{ 'membro' if total_members == 1 else 'membri' }}</span>
+    {% endif %}
   </div>
 </section>
 
-<section class="redazione-section" aria-label="Membri del team">
-  <div class="team-group reveal">
-    <h2 class="team-group-title">Docenti</h2>
-    {% if docenti %}
-    <div class="redazione-grid">
-      {% for member in docenti %}
-      {% include "partials/member_card.html" %}
-      {% endfor %}
+<section class="redazione-section" aria-label="Membri della redazione">
+  <div class="container">
+    <div class="team-group reveal">
+      <div class="team-group-head">
+        <h2 class="team-group-title">Docenti</h2>
+        {% if docenti %}
+        <span class="team-group-count">{{ docenti|length }}</span>
+        {% endif %}
+      </div>
+      {% if docenti %}
+      <div class="redazione-grid">
+        {% for member in docenti %}
+        {% include "partials/member_card.html" %}
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="page-lead">Nessun docente elencato al momento.</p>
+      {% endif %}
     </div>
-    {% else %}
-    <p class="catalog-empty">Nessun docente da mostrare.</p>
-    {% endif %}
   </div>
 
-  <div class="team-group reveal">
-    <h2 class="team-group-title">Studenti</h2>
-    {% if studenti %}
-    <div class="redazione-grid">
-      {% for member in studenti %}
-      {% include "partials/member_card.html" %}
-      {% endfor %}
+  <div class="container">
+    <div class="team-group reveal">
+      <div class="team-group-head">
+        <h2 class="team-group-title">Studenti</h2>
+        {% if studenti %}
+        <span class="team-group-count">{{ studenti|length }}</span>
+        {% endif %}
+      </div>
+      {% if studenti %}
+      <div class="redazione-grid">
+        {% for member in studenti %}
+        {% include "partials/member_card.html" %}
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="page-lead">Nessuno studente elencato al momento.</p>
+      {% endif %}
     </div>
-    {% else %}
-    <p class="catalog-empty">Nessuno studente da mostrare.</p>
-    {% endif %}
   </div>
 </section>
 {% endblock %}
