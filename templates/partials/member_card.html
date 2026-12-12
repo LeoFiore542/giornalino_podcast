@@ -7,7 +7,12 @@
     {% endif %}
   </div>
   <div class="member-body">
-    <h3 class="member-name">{{ member.full_name }}</h3>
+    <div class="member-head">
+      <h3 class="member-name">{{ member.full_name }}</h3>
+      {% if member.classe %}
+      <span class="member-class">{{ member.classe }}</span>
+      {% endif %}
+    </div>
     {% if member.compito %}
     <p class="member-task">{{ member.compito }}</p>
     {% endif %}

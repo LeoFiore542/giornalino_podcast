@@ -69,6 +69,7 @@ def list_redazione() -> list[dict]:
                 "nome": nome,
                 "cognome": cognome,
                 "full_name": f"{nome} {cognome}".strip(),
+                "classe": str(raw.get("classe") or "").strip(),
                 "email": str(raw.get("email") or "").strip(),
                 "ruolo": ruolo,
                 "ruolo_label": "Studente" if ruolo == "studente" else "Docente",

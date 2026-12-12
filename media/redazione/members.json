@@ -1,7 +1,71 @@
 [
   {
+    "nome": "Maristella",
+    "cognome": "Antiochia",
+    "classe": "4A",
+    "email": "",
+    "ruolo": "studente",
+    "compito": "",
+    "foto": ""
+  },
+  {
+    "nome": "Loris",
+    "cognome": "Baldassarre",
+    "classe": "4A",
+    "email": "",
+    "ruolo": "studente",
+    "compito": "",
+    "foto": ""
+  },
+  {
+    "nome": "Adriano",
+    "cognome": "Basiliotti",
+    "classe": "5A",
+    "email": "",
+    "ruolo": "studente",
+    "compito": "",
+    "foto": ""
+  },
+  {
+    "nome": "Noemi",
+    "cognome": "Capozucca",
+    "classe": "4I",
+    "email": "",
+    "ruolo": "studente",
+    "compito": "",
+    "foto": ""
+  },
+  {
+    "nome": "Matteo",
+    "cognome": "Corrado",
+    "classe": "1C",
+    "email": "",
+    "ruolo": "studente",
+    "compito": "",
+    "foto": ""
+  },
+  {
+    "nome": "Aurora",
+    "cognome": "De Santis",
+    "classe": "5A",
+    "email": "",
+    "ruolo": "studente",
+    "compito": "",
+    "foto": ""
+  },
+  {
+    "nome": "Valerio",
+    "cognome": "Di Schino",
+    "classe": "5G",
+    "email": "",
+    "ruolo": "studente",
+    "compito": "",
+    "foto": ""
+  },
+  {
     "nome": "Leonardo",
     "cognome": "Fiorini",
+    "classe": "5G",
     "email": "fiorini.leonardo.12@gmail.com",
     "ruolo": "studente",
     "compito": "Sviluppo e cura del sito Voci dal corridoio",
@@ -10,9 +74,109 @@
   {
     "nome": "Matteo",
     "cognome": "Girolami",
+    "classe": "5A",
     "email": "",
     "ruolo": "studente",
     "compito": "Conduttore",
+    "foto": ""
+  },
+  {
+    "nome": "Giovanni",
+    "cognome": "Golfieri",
+    "classe": "5A",
+    "email": "",
+    "ruolo": "studente",
+    "compito": "",
+    "foto": ""
+  },
+  {
+    "nome": "Hana",
+    "cognome": "Ibrahim",
+    "classe": "5E",
+    "email": "",
+    "ruolo": "studente",
+    "compito": "",
+    "foto": ""
+  },
+  {
+    "nome": "Matteo",
+    "cognome": "Lanza",
+    "classe": "5A",
+    "email": "",
+    "ruolo": "studente",
+    "compito": "",
+    "foto": ""
+  },
+  {
+    "nome": "Alessandro",
+    "cognome": "Leggeri",
+    "classe": "4C",
+    "email": "",
+    "ruolo": "studente",
+    "compito": "",
+    "foto": ""
+  },
+  {
+    "nome": "Gabriele",
+    "cognome": "Marsilio",
+    "classe": "5H",
+    "email": "",
+    "ruolo": "studente",
+    "compito": "",
+    "foto": ""
+  },
+  {
+    "nome": "Emanuele",
+    "cognome": "Mauri",
+    "classe": "4A",
+    "email": "",
+    "ruolo": "studente",
+    "compito": "",
+    "foto": ""
+  },
+  {
+    "nome": "Pietro",
+    "cognome": "Monreale",
+    "classe": "5A",
+    "email": "",
+    "ruolo": "studente",
+    "compito": "",
+    "foto": ""
+  },
+  {
+    "nome": "Luca",
+    "cognome": "Rosati",
+    "classe": "5G",
+    "email": "",
+    "ruolo": "studente",
+    "compito": "",
+    "foto": ""
+  },
+  {
+    "nome": "Tommaso",
+    "cognome": "Santececchi",
+    "classe": "5A",
+    "email": "",
+    "ruolo": "studente",
+    "compito": "",
+    "foto": ""
+  },
+  {
+    "nome": "Niccolò",
+    "cognome": "Torcolacci",
+    "classe": "3I",
+    "email": "",
+    "ruolo": "studente",
+    "compito": "",
+    "foto": ""
+  },
+  {
+    "nome": "Tommaso",
+    "cognome": "Zappalà",
+    "classe": "5H",
+    "email": "",
+    "ruolo": "studente",
+    "compito": "",
     "foto": ""
   },
   {
