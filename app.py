@@ -3,7 +3,13 @@ import os
 from flask import Flask, abort, render_template, send_file
 
 from redazione import list_redazione, resolve_redazione_photo
-from storage import list_giornalini, list_podcast_sections, resolve_media_file
+from storage import (
+    ensure_giornalino_pages,
+    get_giornalino,
+    list_giornalini,
+    list_podcast_sections,
+    resolve_media_file,
+)
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "voci-dal-corridoio-dev-change-me")
@@ -27,6 +33,17 @@ def index():
 @app.route("/giornalino")
 def giornalino():
     return render_template("giornalino.html", items=list_giornalini())
+
+
+@app.route("/giornalino/<slug>")
+def giornalino_reader(slug):
+    item = get_giornalino(slug)
+    if item is None or not item["file_ready"]:
+        abort(404)
+    book = ensure_giornalino_pages(item["slug"])
+    if book is None or not book["pages"]:
+        abort(404)
+    return render_template("flipbook.html", item=item, book=book)
 
 
 @app.route("/podcast")

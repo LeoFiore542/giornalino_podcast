@@ -319,6 +319,112 @@ def list_giornalini() -> list[dict]:
     return items
 
 
+def get_giornalino(slug: str) -> dict | None:
+    safe_slug = _safe_slug(slug)
+    if not safe_slug:
+        return None
+    folder = MEDIA_ROOT / "giornalino" / safe_slug
+    if not folder.is_dir():
+        return None
+    return _item_from_folder("giornalino", folder)
+
+
+def ensure_giornalino_pages(slug: str, *, target_height: int = 1280) -> dict | None:
+    """Render all PDF pages of a giornalino issue to cached JPEG images for the flipbook."""
+    safe_slug = _safe_slug(slug)
+    if not safe_slug:
+        return None
+    folder = MEDIA_ROOT / "giornalino" / safe_slug
+    meta = _load_meta(folder)
+    if not meta:
+        return None
+
+    pdf_name = _safe_name(meta.get("file") or MAIN_FILE["giornalino"]) or MAIN_FILE["giornalino"]
+    pdf_path = folder / pdf_name
+    if not pdf_path.is_file() or pdf_path.suffix.lower() != ".pdf":
+        return None
+
+    pages_dir = folder / "pages"
+    manifest_path = pages_dir / "manifest.json"
+    stat = pdf_path.stat()
+    signature = {
+        "file": pdf_name,
+        "size": stat.st_size,
+        "target_height": target_height,
+    }
+
+    manifest: dict | None = None
+    if manifest_path.is_file():
+        try:
+            loaded = json.loads(manifest_path.read_text(encoding="utf-8"))
+            if (
+                isinstance(loaded, dict)
+                and loaded.get("file") == signature["file"]
+                and loaded.get("size") == signature["size"]
+                and loaded.get("target_height") == signature["target_height"]
+                and isinstance(loaded.get("page_count"), int)
+                and loaded["page_count"] > 0
+                and all(
+                    (pages_dir / f"page-{idx:03d}.jpg").is_file()
+                    for idx in range(1, loaded["page_count"] + 1)
+                )
+            ):
+                manifest = loaded
+        except (OSError, json.JSONDecodeError):
+            manifest = None
+
+    if manifest is None:
+        try:
+            import pymupdf
+        except ImportError:
+            return None
+
+        pages_dir.mkdir(parents=True, exist_ok=True)
+        for old in pages_dir.glob("page-*.jpg"):
+            old.unlink(missing_ok=True)
+
+        width = 900
+        height = target_height
+        with pymupdf.open(pdf_path) as doc:
+            page_count = doc.page_count
+            if page_count < 1:
+                return None
+            for idx in range(page_count):
+                page = doc[idx]
+                scale = min(2.0, max(0.5, float(target_height) / max(page.rect.height, 1.0)))
+                pix = page.get_pixmap(matrix=pymupdf.Matrix(scale, scale), alpha=False)
+                if idx == 0:
+                    width = pix.width
+                    height = pix.height
+                out_path = pages_dir / f"page-{idx + 1:03d}.jpg"
+                pix.save(str(out_path), jpg_quality=84)
+
+        manifest = {
+            **signature,
+            "page_count": page_count,
+            "width": width,
+            "height": height,
+        }
+        manifest_path.write_text(
+            json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+
+    pages: list[dict] = []
+    for idx in range(1, manifest["page_count"] + 1):
+        filename = f"page-{idx:03d}.jpg"
+        url = _file_url("giornalino", f"{safe_slug}/pages", filename)
+        if url:
+            pages.append({"number": idx, "url": url})
+
+    return {
+        "pages": pages,
+        "page_count": len(pages),
+        "width": int(manifest.get("width") or 900),
+        "height": int(manifest.get("height") or target_height),
+    }
+
+
 def _load_category(folder: Path) -> dict:
     meta_path = folder / "category.json"
     title = folder.name.replace("-", " ").strip().title()

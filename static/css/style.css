@@ -1024,6 +1024,24 @@ main {
   padding-top: 0.75rem;
 }
 
+.media-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.media-cover-link {
+  overflow: hidden;
+}
+
+.media-cover-link img {
+  transition: transform 0.28s ease;
+}
+
+.media-card:hover .media-cover-link img {
+  transform: scale(1.025);
+}
+
 .media-pending {
   display: inline-block;
   font-family: var(--font-mono);

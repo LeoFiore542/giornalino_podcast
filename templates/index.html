@@ -129,7 +129,7 @@
       <ul class="preview-list">
         {% for issue in giornalini[:4] %}
         <li class="preview-item">
-          <a class="preview-link" href="{% if issue.file_ready %}{{ issue.file_url }}{% else %}{{ url_for('giornalino') }}{% endif %}"{% if issue.file_ready %} target="_blank" rel="noopener"{% endif %}>
+          <a class="preview-link" href="{% if issue.file_ready %}{{ url_for('giornalino_reader', slug=issue.slug) }}{% else %}{{ url_for('giornalino') }}{% endif %}">
             <span class="preview-main">
               {% if issue.badge_label %}
               <span class="preview-tag">{{ issue.badge_label }}</span>
@@ -137,7 +137,7 @@
               <span class="preview-name">{{ issue.display_title }}</span>
             </span>
             <span class="preview-meta">
-              {% if issue.file_ready %}{{ issue.date_label or 'PDF' }}{% else %}PDF in arrivo{% endif %}
+              {% if issue.file_ready %}Sfoglia{% else %}PDF in arrivo{% endif %}
             </span>
           </a>
         </li>

@@ -12,3 +12,4 @@ dist/
 build/
 site/
 *.egg-info/
+media/giornalino/*/pages/

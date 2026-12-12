@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Sfoglia {{ item.display_title }}{% if item.badge_label %} ({{ item.badge_label }}){% endif %} — giornalino scolastico Voci dal corridoio del Liceo Scientifico Antonio Labriola.">
+  <title>{% if item.badge_label %}{{ item.badge_label }} · {% endif %}{{ item.display_title }} — Voci dal corridoio</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link rel="icon" href="{{ url_for('static', filename='favicon.png') }}" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='favicon.png') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,600;0,6..72,700;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/flipbook.css') }}">
+</head>
+<body class="page-flipbook">
+  <header class="fb-topbar">
+    <div class="fb-topbar-left">
+      <a class="fb-back" href="{{ url_for('giornalino') }}" id="fb-back-link" aria-label="Torna al giornalino">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12.5 4.5 7 10l5.5 5.5"/>
+        </svg>
+        <span>Giornalino</span>
+      </a>
+      <span class="fb-divider" aria-hidden="true"></span>
+      <div class="fb-heading">
+        <h1 class="fb-title">
+          {% if item.badge_label %}<span class="fb-vol">{{ item.badge_label }}</span>{% endif %}
+          <span>{{ item.display_title }}</span>
+        </h1>
+      </div>
+    </div>
+
+    <div class="fb-topbar-right">
+      <a class="fb-pdf-btn" href="{{ item.file_url }}" target="_blank" rel="noopener" id="fb-download-pdf" aria-label="Scarica PDF">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10 3.5v9.5"/>
+          <path d="M6.5 9.5 10 13l3.5-3.5"/>
+          <path d="M4 15.5h12"/>
+        </svg>
+        <span>Scarica PDF</span>
+      </a>
+    </div>
+  </header>
+
+  <main
+    class="fb-stage"
+    id="fb-stage"
+    data-page-width="{{ book.width }}"
+    data-page-height="{{ book.height }}"
+    data-page-count="{{ book.page_count }}"
+  >
+    <button type="button" class="fb-side-arrow fb-side-prev" id="fb-prev-side" aria-label="Pagina precedente" title="Pagina precedente (←)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M15 6 9 12l6 6"/>
+      </svg>
+    </button>
+
+    <div class="fb-viewport" id="fb-viewport">
+      <div class="fb-zoom-wrap" id="fb-zoom-wrap">
+        <div class="fb-book" id="flipbook-mount" aria-label="Rivista sfogliabile">
+          {% for page in book.pages %}
+          <div class="fb-page{% if loop.first or loop.last %} fb-page-cover{% endif %}" data-density="{% if loop.first or loop.last %}hard{% else %}soft{% endif %}">
+            <div class="fb-page-inner">
+              <img
+                class="fb-page-img"
+                {% if loop.index <= 4 %}
+                src="{{ page.url }}"
+                {% else %}
+                data-src="{{ page.url }}"
+                src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+                {% endif %}
+                alt="Pagina {{ page.number }} di {{ book.page_count }}"
+                draggable="false"
+                decoding="async"
+              >
+              <span class="fb-page-loader" aria-hidden="true"></span>
+              <span class="fb-spine-shadow" aria-hidden="true"></span>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="fb-side-arrow fb-side-next" id="fb-next-side" aria-label="Pagina successiva" title="Pagina successiva (→)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M9 6l6 6-6 6"/>
+      </svg>
+    </button>
+
+    <p class="fb-hint" id="fb-hint">Trascina gli angoli o clicca per sfogliare</p>
+  </main>
+
+  <nav class="fb-toolbar" aria-label="Controlli lettore">
+    <div class="fb-toolbar-group">
+      <button type="button" class="fb-icon-btn" id="fb-first" aria-label="Prima pagina" title="Prima pagina">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 4.5v11"/>
+          <path d="M14.5 5 9 10l5.5 5"/>
+        </svg>
+      </button>
+      <button type="button" class="fb-icon-btn" id="fb-prev" aria-label="Pagina precedente" title="Pagina precedente (←)">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12.5 5 7.5 10l5 5"/>
+        </svg>
+      </button>
+
+      <form class="fb-page-jump" id="fb-page-form" autocomplete="off">
+        <label class="sr-only" for="fb-page-input">Vai alla pagina</label>
+        <input
+          type="text"
+          inputmode="numeric"
+          id="fb-page-input"
+          class="fb-page-input"
+          value="1"
+          aria-label="Pagina corrente"
+        >
+        <span class="fb-page-total">/ {{ book.page_count }}</span>
+      </form>
+
+      <button type="button" class="fb-icon-btn" id="fb-next" aria-label="Pagina successiva" title="Pagina successiva (→)">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M7.5 5l5 5-5 5"/>
+        </svg>
+      </button>
+      <button type="button" class="fb-icon-btn" id="fb-last" aria-label="Ultima pagina" title="Ultima pagina">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M15 4.5v11"/>
+          <path d="M5.5 5 11 10l-5.5 5"/>
+        </svg>
+      </button>
+    </div>
+
+    <span class="fb-toolbar-sep" aria-hidden="true"></span>
+
+    <div class="fb-toolbar-group">
+      <button type="button" class="fb-icon-btn" id="fb-thumbs-btn" aria-label="Miniature pagine" aria-expanded="false" aria-controls="fb-thumbs-drawer" title="Miniature">
+        <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <rect x="2.5" y="2.5" width="4" height="4" rx="0.8"/>
+          <rect x="8" y="2.5" width="4" height="4" rx="0.8"/>
+          <rect x="13.5" y="2.5" width="4" height="4" rx="0.8"/>
+          <rect x="2.5" y="8" width="4" height="4" rx="0.8"/>
+          <rect x="8" y="8" width="4" height="4" rx="0.8"/>
+          <rect x="13.5" y="8" width="4" height="4" rx="0.8"/>
+          <rect x="2.5" y="13.5" width="4" height="4" rx="0.8"/>
+          <rect x="8" y="13.5" width="4" height="4" rx="0.8"/>
+          <rect x="13.5" y="13.5" width="4" height="4" rx="0.8"/>
+        </svg>
+      </button>
+
+      <button type="button" class="fb-icon-btn" id="fb-zoom-out" aria-label="Riduci zoom" title="Riduci zoom (-)">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="9" cy="9" r="5.5"/>
+          <path d="m13.2 13.2 3.3 3.3"/>
+          <path d="M6.8 9h4.4"/>
+        </svg>
+      </button>
+      <button type="button" class="fb-zoom-label" id="fb-zoom-reset" title="Ripristina zoom (0)">100%</button>
+      <button type="button" class="fb-icon-btn" id="fb-zoom-in" aria-label="Aumenta zoom" title="Aumenta zoom (+)">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="9" cy="9" r="5.5"/>
+          <path d="m13.2 13.2 3.3 3.3"/>
+          <path d="M6.8 9h4.4"/>
+          <path d="M9 6.8v4.4"/>
+        </svg>
+      </button>
+
+      <button type="button" class="fb-icon-btn is-active" id="fb-sound-btn" aria-label="Disattiva suono sfoglio" aria-pressed="true" title="Suono sfoglio (M)">
+        <svg class="icon-sound-on" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3.5 8h3l4-3.5v11L6.5 12h-3z"/>
+          <path d="M13.5 7.2a4 4 0 0 1 0 5.6"/>
+          <path d="M15.8 5a7 7 0 0 1 0 10"/>
+        </svg>
+        <svg class="icon-sound-off" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3.5 8h3l4-3.5v11L6.5 12h-3z"/>
+          <path d="m13.5 7.5 4 5"/>
+          <path d="m17.5 7.5-4 5"/>
+        </svg>
+      </button>
+
+      <button type="button" class="fb-icon-btn" id="fb-fullscreen-btn" aria-label="Schermo intero" aria-pressed="false" title="Schermo intero (F)">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3.5 7.5v-4h4"/>
+          <path d="M16.5 7.5v-4h-4"/>
+          <path d="M3.5 12.5v4h4"/>
+          <path d="M16.5 12.5v4h-4"/>
+        </svg>
+      </button>
+    </div>
+  </nav>
+
+  <aside class="fb-thumbs-drawer" id="fb-thumbs-drawer" aria-label="Indice miniature" hidden>
+    <div class="fb-thumbs-head">
+      <h2>Tutte le pagine ({{ book.page_count }})</h2>
+      <button type="button" class="fb-icon-btn" id="fb-thumbs-close" aria-label="Chiudi miniature">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <path d="m5 5 10 10M15 5 5 15"/>
+        </svg>
+      </button>
+    </div>
+    <div class="fb-thumbs-grid" id="fb-thumbs-grid">
+      {% for page in book.pages %}
+      <button type="button" class="fb-thumb-item" data-page="{{ loop.index0 }}">
+        <img data-thumb-src="{{ page.url }}" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Miniatura pagina {{ page.number }}" loading="lazy">
+        <span>{{ page.number }}</span>
+      </button>
+      {% endfor %}
+    </div>
+  </aside>
+
+  <script src="{{ url_for('static', filename='js/vendor/page-flip.browser.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/flipbook.js') }}" defer></script>
+</body>
+</html>

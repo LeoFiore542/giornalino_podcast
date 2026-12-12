@@ -46,6 +46,15 @@
     <div class="media-catalog" data-view="grid">
       {% for item in items %}
       <article class="media-card reveal">
+        {% if item.file_ready %}
+        <a class="{{ item.cover_style }} media-cover-link" href="{{ url_for('giornalino_reader', slug=item.slug) }}" aria-label="Sfoglia {{ item.display_title }}">
+          {% if item.cover_url %}
+          <img src="{{ item.cover_url }}" alt="Copertina {{ item.display_title }}" loading="lazy">
+          {% elif item.badge_label %}
+          <span class="cover-mark" aria-hidden="true">{{ item.badge_label }}</span>
+          {% endif %}
+        </a>
+        {% else %}
         <div class="{{ item.cover_style }}">
           {% if item.cover_url %}
           <img src="{{ item.cover_url }}" alt="Copertina {{ item.display_title }}" loading="lazy">
@@ -53,6 +62,7 @@
           <span class="cover-mark" aria-hidden="true">{{ item.badge_label }}</span>
           {% endif %}
         </div>
+        {% endif %}
         <div class="media-body">
           {% if item.badge_label or item.date_label %}
           <div class="media-meta">
@@ -64,9 +74,10 @@
           {% if item.description %}
           <p class="media-desc">{{ item.description }}</p>
           {% endif %}
-          <div class="media-actions">
+          <div class="media-actions media-actions-row">
             {% if item.file_ready %}
-            <a class="btn btn-primary btn-small" href="{{ item.file_url }}" target="_blank" rel="noopener">Apri PDF</a>
+            <a class="btn btn-primary btn-small" href="{{ url_for('giornalino_reader', slug=item.slug) }}">Sfoglia</a>
+            <a class="btn btn-secondary btn-small" href="{{ item.file_url }}" target="_blank" rel="noopener">PDF</a>
             {% else %}
             <span class="media-pending">PDF in preparazione</span>
             {% endif %}

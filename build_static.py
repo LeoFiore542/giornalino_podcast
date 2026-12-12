@@ -21,6 +21,7 @@ BASE_PATH = os.environ.get("BASE_PATH", DEFAULT_BASE).rstrip("/")
 os.environ["BASE_PATH"] = BASE_PATH
 
 from app import app  # noqa: E402
+from storage import list_giornalini  # noqa: E402
 
 PAGES: list[tuple[str, str]] = [
     ("/", "index.html"),
@@ -57,9 +58,14 @@ def build() -> int:
     DEST.mkdir(parents=True)
 
     environ = {"SCRIPT_NAME": BASE_PATH} if BASE_PATH else {}
+    pages = list(PAGES)
+    for item in list_giornalini():
+        if item["file_ready"]:
+            slug = item["slug"]
+            pages.append((f"/giornalino/{slug}", f"giornalino/{slug}/index.html"))
 
     with app.test_client() as client:
-        for url, relpath in PAGES:
+        for url, relpath in pages:
             response = client.get(url, environ_overrides=environ)
             if response.status_code != 200:
                 print(f"ERROR: {url} -> HTTP {response.status_code}", file=sys.stderr)
