@@ -59,9 +59,14 @@ MONTHS_IT = (
 def date_label_it(iso_date: str) -> str:
     try:
         dt = datetime.strptime(iso_date, "%Y-%m-%d")
+        return f"{dt.day} {MONTHS_IT[dt.month]} {dt.year}"
+    except ValueError:
+        pass
+    try:
+        dt = datetime.strptime(iso_date, "%Y-%m")
+        return f"{MONTHS_IT[dt.month]} {dt.year}"
     except ValueError:
         return iso_date
-    return f"{dt.day} {MONTHS_IT[dt.month]} {dt.year}"
 
 
 def _safe_name(name: str | None) -> str | None:
@@ -217,15 +222,22 @@ def _item_from_folder(
     }
 
     if kind == "giornalino":
-        volume = int(meta.get("volume") or 0)
+        raw_vol = meta.get("volume")
+        has_volume = raw_vol is not None and str(raw_vol).strip() != ""
+        volume = int(raw_vol) if has_volume else 0
         item["volume"] = volume
-        if volume > 0:
+        if has_volume and volume >= 0:
             item["badge_label"] = f"Vol. {volume:02d}"
             item["display_title"] = _strip_redundant_prefix(
                 raw_title,
                 (f"Volume {volume}", f"Vol. {volume}", f"Vol. {volume:02d}", f"Numero {volume}"),
             )
-            if item["display_title"].lower() in {f"volume {volume}", f"vol. {volume}", f"vol. {volume:02d}"}:
+            if item["display_title"].lower() in {
+                f"volume {volume}",
+                f"vol. {volume}",
+                f"vol. {volume:02d}",
+                f"numero {volume}",
+            }:
                 item["badge_label"] = ""
     else:
         episode = int(meta.get("episode") or 0)
@@ -248,6 +260,9 @@ def _item_from_folder(
                 )
                 if item["display_title"].lower() in {f"episodio {episode}", f"ep. {episode}", f"ep. {episode:02d}"}:
                     item["badge_label"] = ""
+
+    if item["date_label"] and item["date_label"].lower() == item["display_title"].lower():
+        item["date_label"] = ""
 
     return item
 

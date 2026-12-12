@@ -136,7 +136,9 @@
               {% endif %}
               <span class="preview-name">{{ issue.display_title }}</span>
             </span>
-            <span class="preview-meta">{{ issue.date_label or 'PDF' }}</span>
+            <span class="preview-meta">
+              {% if issue.file_ready %}{{ issue.date_label or 'PDF' }}{% else %}PDF in arrivo{% endif %}
+            </span>
           </a>
         </li>
         {% endfor %}
