@@ -1002,6 +1002,30 @@ main {
   color: var(--emerald);
 }
 
+.media-views {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.media-views[hidden] {
+  display: none;
+}
+
+.media-views svg {
+  width: 14px;
+  height: 14px;
+  opacity: 0.8;
+  flex-shrink: 0;
+}
+
 .media-title {
   margin: 0.1rem 0 0;
   font-family: var(--font-display);

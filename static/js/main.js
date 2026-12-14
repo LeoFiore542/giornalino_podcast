@@ -185,10 +185,94 @@
     });
   }
 
+  function initMediaViewCounters() {
+    const badges = Array.from(document.querySelectorAll(".media-views[data-slug]"));
+    if (!badges.length) return;
+
+    const formatter = new Intl.NumberFormat("it-IT");
+
+    function renderCount(badge, countEl, value) {
+      if (typeof value !== "number" || !Number.isFinite(value) || value < 0) return;
+      const n = Math.floor(value);
+      countEl.textContent = formatter.format(n);
+      const label = n === 1 ? "1 visualizzazione" : `${n} visualizzazioni`;
+      badge.setAttribute("aria-label", label);
+      badge.title = label;
+      badge.hidden = false;
+    }
+
+    badges.forEach((badge) => {
+      const countEl = badge.querySelector(".media-views-count");
+      const slug = (badge.dataset.slug || "").trim();
+      if (!countEl || !slug) return;
+
+      const apiUrl = (badge.dataset.viewsApi || "").trim();
+      const namespace = (badge.dataset.viewsNamespace || "").trim();
+      const controller = typeof AbortController === "function" ? new AbortController() : null;
+      const timeoutId = controller ? setTimeout(() => controller.abort(), 5000) : null;
+      const clearTimer = () => {
+        if (timeoutId !== null) clearTimeout(timeoutId);
+      };
+
+      if (apiUrl) {
+        fetch(apiUrl, {
+          method: "GET",
+          credentials: "omit",
+          referrerPolicy: "no-referrer",
+          cache: "no-store",
+          signal: controller ? controller.signal : undefined,
+        })
+          .then((res) => (res.ok ? res.json() : null))
+          .then((data) => {
+            if (data && typeof data.views === "number") {
+              renderCount(badge, countEl, data.views);
+            }
+          })
+          .catch(() => {})
+          .finally(clearTimer);
+        return;
+      }
+
+      if (!namespace) {
+        clearTimer();
+        return;
+      }
+
+      const safeKey = `giornalino-${slug}`.replace(/[^A-Za-z0-9_.-]/g, "-").slice(0, 64);
+      const endpoint = `https://abacus.jasoncameron.dev/get/${encodeURIComponent(namespace)}/${encodeURIComponent(safeKey)}`;
+
+      fetch(endpoint, {
+        method: "GET",
+        credentials: "omit",
+        referrerPolicy: "no-referrer",
+        cache: "no-store",
+        signal: controller ? controller.signal : undefined,
+      })
+        .then((res) => {
+          if (res.status === 404) return { value: 0 };
+          return res.ok ? res.json() : null;
+        })
+        .then((data) => {
+          if (data && typeof data.value === "number") {
+            renderCount(badge, countEl, data.value);
+          }
+        })
+        .catch(() => {})
+        .finally(clearTimer);
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     revealOnLoad();
     initViewToggle();
     initAudioPlayers();
     initCookieBanner();
+    initMediaViewCounters();
+  });
+
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) {
+      initMediaViewCounters();
+    }
   });
 })();

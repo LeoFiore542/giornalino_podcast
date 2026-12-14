@@ -64,10 +64,27 @@
         </div>
         {% endif %}
         <div class="media-body">
-          {% if item.badge_label or item.date_label %}
+          {% if item.badge_label or item.date_label or item.file_ready %}
           <div class="media-meta">
             {% if item.badge_label %}<span class="media-badge">{{ item.badge_label }}</span>{% endif %}
             {% if item.date_label %}<time datetime="{{ item.date }}">{{ item.date_label }}</time>{% endif %}
+            {% if item.file_ready %}
+            <span
+              class="media-views"
+              data-slug="{{ item.slug }}"
+              {% if not static_export %}data-views-api="{{ url_for('giornalino_views', slug=item.slug) }}"{% endif %}
+              data-views-namespace="{{ views_namespace }}"
+              hidden
+              aria-live="polite"
+              title="Visualizzazioni di questo numero"
+            >
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2.2 10s3-5.2 7.8-5.2S17.8 10 17.8 10s-3 5.2-7.8 5.2S2.2 10 2.2 10Z"/>
+                <circle cx="10" cy="10" r="2.3"/>
+              </svg>
+              <span class="media-views-count"></span>
+            </span>
+            {% endif %}
           </div>
           {% endif %}
           <h2 class="media-title">{{ item.display_title }}</h2>

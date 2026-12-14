@@ -3,7 +3,7 @@ import os
 import threading
 from pathlib import Path
 
-from flask import Flask, abort, jsonify, render_template, send_file
+from flask import Flask, abort, jsonify, render_template, request, send_file
 
 from redazione import list_redazione, resolve_redazione_photo
 from storage import (
@@ -25,22 +25,32 @@ VIEWS_FILE = Path(__file__).resolve().parent / ".views.json"
 _VIEWS_LOCK = threading.Lock()
 
 
+def _read_local_views_map() -> dict[str, int]:
+    if not VIEWS_FILE.is_file():
+        return {}
+    try:
+        raw = json.loads(VIEWS_FILE.read_text(encoding="utf-8"))
+        if isinstance(raw, dict):
+            return {
+                str(k): int(v)
+                for k, v in raw.items()
+                if isinstance(v, int) and v >= 0
+            }
+    except (OSError, ValueError, TypeError):
+        pass
+    return {}
+
+
+def _get_local_views(slug: str) -> int:
+    """Return the aggregate integer view count for a volume without modifying it."""
+    with _VIEWS_LOCK:
+        return _read_local_views_map().get(slug, 0)
+
+
 def _increment_local_views(slug: str) -> int:
     """Increment and persist only the aggregate integer view count for a volume."""
     with _VIEWS_LOCK:
-        counts: dict[str, int] = {}
-        if VIEWS_FILE.is_file():
-            try:
-                raw = json.loads(VIEWS_FILE.read_text(encoding="utf-8"))
-                if isinstance(raw, dict):
-                    counts = {
-                        str(k): int(v)
-                        for k, v in raw.items()
-                        if isinstance(v, int) and v >= 0
-                    }
-            except (OSError, ValueError, TypeError):
-                counts = {}
-
+        counts = _read_local_views_map()
         next_count = counts.get(slug, 0) + 1
         counts[slug] = next_count
 
@@ -70,7 +80,12 @@ def index():
 
 @app.route("/giornalino")
 def giornalino():
-    return render_template("giornalino.html", items=list_giornalini())
+    return render_template(
+        "giornalino.html",
+        items=list_giornalini(),
+        static_export=bool(app.config.get("STATIC_EXPORT", False)),
+        views_namespace=VIEWS_NAMESPACE,
+    )
 
 
 @app.route("/giornalino/<slug>")
@@ -90,12 +105,15 @@ def giornalino_reader(slug):
     )
 
 
-@app.route("/api/views/<slug>", methods=["POST"])
+@app.route("/api/views/<slug>", methods=["GET", "POST"])
 def giornalino_views(slug):
     item = get_giornalino(slug)
     if item is None or not item["file_ready"]:
         abort(404)
-    count = _increment_local_views(item["slug"])
+    if request.method == "POST":
+        count = _increment_local_views(item["slug"])
+    else:
+        count = _get_local_views(item["slug"])
     response = jsonify({"views": count})
     response.headers["Cache-Control"] = "no-store"
     return response
