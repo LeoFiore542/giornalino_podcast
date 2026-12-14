@@ -655,5 +655,84 @@
     setTimeout(hideHint, 5500);
   }
 
-  document.addEventListener("DOMContentLoaded", initFlipbook);
+  function initViewCounter() {
+    const badge = document.getElementById("fb-views");
+    const countEl = document.getElementById("fb-views-count");
+    if (!badge || !countEl) return;
+
+    const slug = (badge.dataset.slug || "").trim();
+    if (!slug) return;
+
+    const apiUrl = (badge.dataset.viewsApi || "").trim();
+    const namespace = (badge.dataset.viewsNamespace || "").trim();
+
+    function renderCount(value) {
+      if (typeof value !== "number" || !Number.isFinite(value) || value < 0) return;
+      const n = Math.floor(value);
+      countEl.textContent = new Intl.NumberFormat("it-IT").format(n);
+      const label = n === 1 ? "1 visualizzazione" : `${n} visualizzazioni`;
+      badge.setAttribute("aria-label", label);
+      badge.title = label;
+      badge.hidden = false;
+    }
+
+    const controller = typeof AbortController === "function" ? new AbortController() : null;
+    const timeoutId = controller ? setTimeout(() => controller.abort(), 5000) : null;
+    const clearTimer = () => {
+      if (timeoutId !== null) clearTimeout(timeoutId);
+    };
+
+    if (apiUrl) {
+      fetch(apiUrl, {
+        method: "POST",
+        credentials: "omit",
+        referrerPolicy: "no-referrer",
+        cache: "no-store",
+        signal: controller ? controller.signal : undefined,
+      })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (data && typeof data.views === "number") {
+            renderCount(data.views);
+          }
+        })
+        .catch(() => {})
+        .finally(clearTimer);
+      return;
+    }
+
+    if (!namespace) {
+      clearTimer();
+      return;
+    }
+
+    const safeKey = `giornalino-${slug}`.replace(/[^A-Za-z0-9_.-]/g, "-").slice(0, 64);
+    const isLocalPreview =
+      window.location.hostname === "localhost" ||
+      window.location.hostname === "127.0.0.1" ||
+      window.location.protocol === "file:";
+    const action = isLocalPreview ? "get" : "hit";
+    const endpoint = `https://abacus.jasoncameron.dev/${action}/${encodeURIComponent(namespace)}/${encodeURIComponent(safeKey)}`;
+
+    fetch(endpoint, {
+      method: "GET",
+      credentials: "omit",
+      referrerPolicy: "no-referrer",
+      cache: "no-store",
+      signal: controller ? controller.signal : undefined,
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && typeof data.value === "number") {
+          renderCount(data.value);
+        }
+      })
+      .catch(() => {})
+      .finally(clearTimer);
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    initFlipbook();
+    initViewCounter();
+  });
 })();

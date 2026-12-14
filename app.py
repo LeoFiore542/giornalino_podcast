@@ -1,6 +1,9 @@
+import json
 import os
+import threading
+from pathlib import Path
 
-from flask import Flask, abort, render_template, send_file
+from flask import Flask, abort, jsonify, render_template, send_file
 
 from redazione import list_redazione, resolve_redazione_photo
 from storage import (
@@ -13,6 +16,41 @@ from storage import (
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "voci-dal-corridoio-dev-change-me")
+
+VIEWS_NAMESPACE = os.environ.get(
+    "VIEWS_NAMESPACE",
+    "leofiore542.github.io-giornalino-podcast",
+)
+VIEWS_FILE = Path(__file__).resolve().parent / ".views.json"
+_VIEWS_LOCK = threading.Lock()
+
+
+def _increment_local_views(slug: str) -> int:
+    """Increment and persist only the aggregate integer view count for a volume."""
+    with _VIEWS_LOCK:
+        counts: dict[str, int] = {}
+        if VIEWS_FILE.is_file():
+            try:
+                raw = json.loads(VIEWS_FILE.read_text(encoding="utf-8"))
+                if isinstance(raw, dict):
+                    counts = {
+                        str(k): int(v)
+                        for k, v in raw.items()
+                        if isinstance(v, int) and v >= 0
+                    }
+            except (OSError, ValueError, TypeError):
+                counts = {}
+
+        next_count = counts.get(slug, 0) + 1
+        counts[slug] = next_count
+
+        tmp_path = VIEWS_FILE.with_suffix(".json.tmp")
+        tmp_path.write_text(
+            json.dumps(counts, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        os.replace(tmp_path, VIEWS_FILE)
+        return next_count
 
 
 @app.route("/")
@@ -43,7 +81,24 @@ def giornalino_reader(slug):
     book = ensure_giornalino_pages(item["slug"])
     if book is None or not book["pages"]:
         abort(404)
-    return render_template("flipbook.html", item=item, book=book)
+    return render_template(
+        "flipbook.html",
+        item=item,
+        book=book,
+        static_export=bool(app.config.get("STATIC_EXPORT", False)),
+        views_namespace=VIEWS_NAMESPACE,
+    )
+
+
+@app.route("/api/views/<slug>", methods=["POST"])
+def giornalino_views(slug):
+    item = get_giornalino(slug)
+    if item is None or not item["file_ready"]:
+        abort(404)
+    count = _increment_local_views(item["slug"])
+    response = jsonify({"views": count})
+    response.headers["Cache-Control"] = "no-store"
+    return response
 
 
 @app.route("/podcast")

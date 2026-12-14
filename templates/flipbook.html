@@ -32,6 +32,22 @@
     </div>
 
     <div class="fb-topbar-right">
+      <span
+        class="fb-views"
+        id="fb-views"
+        data-slug="{{ item.slug }}"
+        {% if not static_export %}data-views-api="{{ url_for('giornalino_views', slug=item.slug) }}"{% endif %}
+        data-views-namespace="{{ views_namespace }}"
+        hidden
+        aria-live="polite"
+        title="Visualizzazioni di questo numero"
+      >
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2.2 10s3-5.2 7.8-5.2S17.8 10 17.8 10s-3 5.2-7.8 5.2S2.2 10 2.2 10Z"/>
+          <circle cx="10" cy="10" r="2.3"/>
+        </svg>
+        <span class="fb-views-count" id="fb-views-count"></span>
+      </span>
       <a class="fb-pdf-btn" href="{{ item.file_url }}" target="_blank" rel="noopener" id="fb-download-pdf" aria-label="Scarica PDF">
         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M10 3.5v9.5"/>

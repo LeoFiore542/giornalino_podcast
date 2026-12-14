@@ -64,6 +64,7 @@ def build() -> int:
             slug = item["slug"]
             pages.append((f"/giornalino/{slug}", f"giornalino/{slug}/index.html"))
 
+    app.config["STATIC_EXPORT"] = True
     with app.test_client() as client:
         for url, relpath in pages:
             response = client.get(url, environ_overrides=environ)

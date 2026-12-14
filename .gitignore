@@ -13,3 +13,5 @@ build/
 site/
 *.egg-info/
 media/giornalino/*/pages/
+.views.json
+.views.json.tmp

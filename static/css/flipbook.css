@@ -144,6 +144,41 @@ body {
   flex-shrink: 0;
 }
 
+.fb-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-shrink: 0;
+}
+
+.fb-views {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--fb-border);
+  background: rgba(247, 245, 239, 0.05);
+  color: var(--fb-muted);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.fb-views[hidden] {
+  display: none;
+}
+
+.fb-views svg {
+  width: 14px;
+  height: 14px;
+  opacity: 0.85;
+  flex-shrink: 0;
+}
+
 .fb-pdf-btn {
   display: inline-flex;
   align-items: center;
@@ -613,6 +648,15 @@ body {
   .fb-back,
   .fb-pdf-btn {
     padding: 0.45rem;
+  }
+
+  .fb-topbar-right {
+    gap: 0.4rem;
+  }
+
+  .fb-views {
+    padding: 0.24rem 0.45rem;
+    font-size: 0.72rem;
   }
 
   .fb-stage {
