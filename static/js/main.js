@@ -262,12 +262,70 @@
     });
   }
 
+  let deferredInstallPrompt = null;
+  window.addEventListener("beforeinstallprompt", (event) => {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+    const installBtn = document.getElementById("pwa-install-btn");
+    if (installBtn) {
+      installBtn.hidden = false;
+    }
+  });
+
+  function initPwa() {
+    if ("serviceWorker" in navigator) {
+      const swMeta = document.querySelector('meta[name="sw-url"]');
+      const scopeMeta = document.querySelector('meta[name="sw-scope"]');
+      const swUrl = swMeta && swMeta.content ? swMeta.content : null;
+      const swScope = scopeMeta && scopeMeta.content ? scopeMeta.content : undefined;
+      if (swUrl) {
+        const registerSw = () => {
+          navigator.serviceWorker
+            .register(swUrl, swScope ? { scope: swScope } : undefined)
+            .catch(() => {});
+        };
+        if (document.readyState === "complete") {
+          registerSw();
+        } else {
+          window.addEventListener("load", registerSw);
+        }
+      }
+    }
+
+    const installBtn = document.getElementById("pwa-install-btn");
+    if (!installBtn) return;
+
+    if (deferredInstallPrompt) {
+      installBtn.hidden = false;
+    }
+
+    installBtn.addEventListener("click", () => {
+      if (!deferredInstallPrompt) return;
+      installBtn.disabled = true;
+      const promptEvent = deferredInstallPrompt;
+      deferredInstallPrompt = null;
+      promptEvent.prompt();
+      promptEvent.userChoice
+        .catch(() => {})
+        .finally(() => {
+          installBtn.disabled = false;
+          installBtn.hidden = true;
+        });
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      installBtn.hidden = true;
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     revealOnLoad();
     initViewToggle();
     initAudioPlayers();
     initCookieBanner();
     initMediaViewCounters();
+    initPwa();
   });
 
   window.addEventListener("pageshow", (event) => {

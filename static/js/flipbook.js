@@ -731,8 +731,23 @@
       .finally(clearTimer);
   }
 
+  function initPwa() {
+    if (!("serviceWorker" in navigator)) return;
+    const swMeta = document.querySelector('meta[name="sw-url"]');
+    const scopeMeta = document.querySelector('meta[name="sw-scope"]');
+    const swUrl = swMeta && swMeta.content ? swMeta.content : null;
+    const swScope = scopeMeta && scopeMeta.content ? scopeMeta.content : undefined;
+    if (!swUrl) return;
+    window.addEventListener("load", () => {
+      navigator.serviceWorker
+        .register(swUrl, swScope ? { scope: swScope } : undefined)
+        .catch(() => {});
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     initFlipbook();
     initViewCounter();
+    initPwa();
   });
 })();

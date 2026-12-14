@@ -7,7 +7,15 @@
   <title>{% block title %}Voci dal corridoio — L.S.S. Antonio Labriola{% endblock %}</title>
   <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
   <link rel="icon" href="{{ url_for('static', filename='favicon.png') }}" type="image/png" sizes="32x32">
-  <link rel="apple-touch-icon" href="{{ url_for('static', filename='favicon.png') }}">
+  <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='icons/apple-touch-icon.png') }}">
+  <link rel="manifest" href="{{ url_for('web_manifest') }}">
+  <meta name="theme-color" content="#102438">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Voci Labriola">
+  <meta name="sw-url" content="{{ url_for('service_worker') }}">
+  <meta name="sw-scope" content="{{ url_for('index') }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500;1,6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -58,6 +66,7 @@
         <p class="footer-credit">A cura di Leonardo Fiorini — <a href="mailto:fiorini.leonardo.12@gmail.com">fiorini.leonardo.12@gmail.com</a></p>
       </div>
       <nav class="footer-nav" aria-label="Informazioni legali">
+        <button type="button" class="footer-install-btn" id="pwa-install-btn" hidden>Installa app</button>
         <a href="{{ url_for('privacy') }}">Privacy</a>
         <a href="{{ url_for('accessibilita') }}">Accessibilità</a>
         <a href="{{ url_for('note_legali') }}">Note legali</a>

@@ -32,6 +32,8 @@ PAGES: list[tuple[str, str]] = [
     ("/privacy", "privacy/index.html"),
     ("/accessibilita", "accessibilita/index.html"),
     ("/note-legali", "note-legali/index.html"),
+    ("/manifest.webmanifest", "manifest.webmanifest"),
+    ("/sw.js", "sw.js"),
 ]
 
 

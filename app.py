@@ -3,7 +3,16 @@ import os
 import threading
 from pathlib import Path
 
-from flask import Flask, abort, jsonify, render_template, request, send_file
+from flask import (
+    Flask,
+    Response,
+    abort,
+    jsonify,
+    render_template,
+    request,
+    send_file,
+    url_for,
+)
 
 from redazione import list_redazione, resolve_redazione_photo
 from storage import (
@@ -168,6 +177,113 @@ def accessibilita():
 @app.route("/note-legali")
 def note_legali():
     return render_template("note_legali.html")
+
+
+@app.route("/manifest.webmanifest")
+def web_manifest():
+    root_url = url_for("index")
+    manifest = {
+        "id": root_url,
+        "name": "Voci dal corridoio — Giornalino & Podcast",
+        "short_name": "Voci Labriola",
+        "description": (
+            "Il giornalino scolastico e il podcast degli studenti del "
+            "Liceo Scientifico Statale Antonio Labriola."
+        ),
+        "lang": "it",
+        "dir": "ltr",
+        "start_url": root_url,
+        "scope": root_url,
+        "display": "standalone",
+        "orientation": "any",
+        "background_color": "#f7f5ef",
+        "theme_color": "#102438",
+        "categories": ["education", "news", "magazines"],
+        "icons": [
+            {
+                "src": url_for("static", filename="icons/icon-192.png"),
+                "sizes": "192x192",
+                "type": "image/png",
+                "purpose": "any",
+            },
+            {
+                "src": url_for("static", filename="icons/icon-512.png"),
+                "sizes": "512x512",
+                "type": "image/png",
+                "purpose": "any",
+            },
+            {
+                "src": url_for("static", filename="icons/icon-maskable-192.png"),
+                "sizes": "192x192",
+                "type": "image/png",
+                "purpose": "maskable",
+            },
+            {
+                "src": url_for("static", filename="icons/icon-maskable-512.png"),
+                "sizes": "512x512",
+                "type": "image/png",
+                "purpose": "maskable",
+            },
+        ],
+        "shortcuts": [
+            {
+                "name": "Giornalino",
+                "short_name": "Giornalino",
+                "description": "Sfoglia i numeri del giornalino",
+                "url": url_for("giornalino"),
+                "icons": [
+                    {
+                        "src": url_for("static", filename="icons/icon-192.png"),
+                        "sizes": "192x192",
+                        "type": "image/png",
+                    }
+                ],
+            },
+            {
+                "name": "Podcast",
+                "short_name": "Podcast",
+                "description": "Ascolta le puntate del podcast",
+                "url": url_for("podcast"),
+                "icons": [
+                    {
+                        "src": url_for("static", filename="icons/icon-192.png"),
+                        "sizes": "192x192",
+                        "type": "image/png",
+                    }
+                ],
+            },
+            {
+                "name": "Chi siamo",
+                "short_name": "Redazione",
+                "description": "Scopri la redazione del Liceo Labriola",
+                "url": url_for("chi_siamo"),
+                "icons": [
+                    {
+                        "src": url_for("static", filename="icons/icon-192.png"),
+                        "sizes": "192x192",
+                        "type": "image/png",
+                    }
+                ],
+            },
+        ],
+    }
+    return Response(
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
+        mimetype="application/manifest+json",
+    )
+
+
+@app.route("/sw.js")
+def service_worker():
+    sw_path = Path(__file__).resolve().parent / "sw.js"
+    if not sw_path.is_file():
+        abort(404)
+    response = Response(
+        sw_path.read_text(encoding="utf-8"),
+        mimetype="application/javascript",
+    )
+    response.headers["Cache-Control"] = "no-cache"
+    return response
 
 
 if __name__ == "__main__":

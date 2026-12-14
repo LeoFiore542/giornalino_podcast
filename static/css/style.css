@@ -1453,6 +1453,7 @@ main {
 .footer-nav {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.65rem 1.35rem;
 }
 
@@ -1467,6 +1468,33 @@ main {
   color: var(--brand);
   text-decoration: underline;
   text-underline-offset: 0.2em;
+}
+
+.footer-install-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--rule-strong);
+  background: var(--paper-raised);
+  color: var(--brand);
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.footer-install-btn[hidden] {
+  display: none;
+}
+
+.footer-install-btn:hover,
+.footer-install-btn:focus-visible {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #ffffff;
 }
 
 /* —— Cookie Notice (Compact & Non-intrusive) —— */
