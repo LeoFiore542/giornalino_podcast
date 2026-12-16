@@ -51,6 +51,7 @@
         <a href="{{ url_for('giornalino') }}" class="{% if request.endpoint == 'giornalino' %}is-active{% endif %}"{% if request.endpoint == 'giornalino' %} aria-current="page"{% endif %}>Giornalino</a>
         <a href="{{ url_for('podcast') }}" class="{% if request.endpoint == 'podcast' %}is-active{% endif %}"{% if request.endpoint == 'podcast' %} aria-current="page"{% endif %}>Podcast</a>
         <a href="{{ url_for('chi_siamo') }}" class="{% if request.endpoint == 'chi_siamo' %}is-active{% endif %}"{% if request.endpoint == 'chi_siamo' %} aria-current="page"{% endif %}>Chi siamo</a>
+        <a href="{{ url_for('scarica_app') }}" class="{% if request.endpoint == 'scarica_app' %}is-active{% endif %}"{% if request.endpoint == 'scarica_app' %} aria-current="page"{% endif %}>Scarica l’app</a>
       </nav>
     </div>
   </header>

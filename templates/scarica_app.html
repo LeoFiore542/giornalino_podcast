@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}Scarica l’app — Voci dal corridoio{% endblock %}
+{% block meta_description %}Scarica e installa la Web App di Voci dal corridoio su smartphone, tablet o computer per accedere al giornalino e al podcast del Liceo Scientifico Statale Antonio Labriola.{% endblock %}
+{% block body_class %}page-app{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="container page-head-inner reveal">
+    <div class="page-head-copy">
+      <h1>Scarica l’app</h1>
+      <p class="page-lead">Installa la Web App di Voci dal corridoio sul tuo smartphone, tablet o computer per leggere il giornalino e ascoltare il podcast in un tocco.</p>
+    </div>
+    <span class="page-head-meta">Web App · Gratis</span>
+  </div>
+</section>
+
+<section class="app-section" aria-label="Download della Web App">
+  <div class="container">
+    <div class="app-hero-card reveal">
+      <div class="app-identity">
+        <div class="app-icon-frame">
+          <img
+            src="{{ url_for('static', filename='icons/icon-192.png') }}"
+            alt="Icona della Web App Voci Labriola"
+            width="84"
+            height="84"
+          >
+        </div>
+        <div class="app-identity-body">
+          <p class="app-kicker">Web App ufficiale · Nessuno store richiesto</p>
+          <h2 class="app-title">Voci Labriola</h2>
+          <p class="app-desc">
+            Aggiungi il giornalino e il podcast degli studenti del Liceo Labriola direttamente alla schermata Home o al desktop, senza scaricare file esterni.
+          </p>
+        </div>
+      </div>
+
+      <div class="app-action-box">
+        <button type="button" class="btn btn-primary app-install-btn" id="app-install-btn">
+          <svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 3.25v9.5"/>
+            <path d="m6.25 9.25 3.75 3.75 3.75-3.75"/>
+            <path d="M3.75 14.25v1.25a1.25 1.25 0 0 0 1.25 1.25h10a1.25 1.25 0 0 0 1.25-1.25v-1.25"/>
+          </svg>
+          <span id="app-install-label">Scarica la Web App</span>
+        </button>
+
+        <p class="app-install-status" id="app-install-status" role="status" aria-live="polite">
+          Compatibile con smartphone, tablet e computer.
+        </p>
+
+        <div class="app-installed-links" id="app-installed-links" hidden>
+          <a class="btn btn-secondary btn-small" href="{{ url_for('giornalino') }}">Sfoglia il giornalino</a>
+          <a class="btn btn-secondary btn-small" href="{{ url_for('podcast') }}">Ascolta il podcast</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="app-benefits reveal" aria-label="Vantaggi della Web App">
+      <article class="app-benefit-card">
+        <div class="app-benefit-icon" aria-hidden="true">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="5" y="2.25" width="10" height="15.5" rx="2"/>
+            <path d="M9 14.75h2"/>
+          </svg>
+        </div>
+        <h3>Accesso in un tocco</h3>
+        <p>Un’icona dedicata sulla schermata Home o sul desktop per aprire subito il giornalino e il podcast.</p>
+      </article>
+
+      <article class="app-benefit-card">
+        <div class="app-benefit-icon" aria-hidden="true">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16.25 10a6.25 6.25 0 1 1-1.56-4.13"/>
+            <path d="M16.25 3.75v2.75H13.5"/>
+          </svg>
+        </div>
+        <h3>Sempre aggiornata</h3>
+        <p>Nuovi numeri e nuove puntate compaiono automaticamente, senza dover scaricare aggiornamenti manuali.</p>
+      </article>
+
+      <article class="app-benefit-card">
+        <div class="app-benefit-icon" aria-hidden="true">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 2.75 4 5.5v4.4c0 3.75 2.55 6.9 6 7.85 3.45-.95 6-4.1 6-7.85V5.5l-6-2.75Z"/>
+            <path d="m7.6 10.1 1.65 1.65 3.35-3.45"/>
+          </svg>
+        </div>
+        <h3>Leggera e gratuita</h3>
+        <p>Occupa pochissimo spazio, funziona senza account e non richiede store di terze parti.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="app-guides-section" id="guida-installazione" aria-labelledby="guides-heading">
+  <div class="container">
+    <div class="team-group-head reveal">
+      <h2 class="team-group-title" id="guides-heading">Come installarla sul tuo dispositivo</h2>
+      <span class="team-group-count">iOS · Android · Desktop</span>
+    </div>
+
+    <div class="app-guides-grid reveal">
+      <article class="guide-card" data-platform="ios">
+        <div class="guide-card-head">
+          <h3 class="guide-card-title">iPhone e iPad</h3>
+          <span class="platform-badge" hidden>Il tuo dispositivo</span>
+        </div>
+        <p class="guide-card-browser">Safari</p>
+        <ol class="guide-steps">
+          <li>Apri questa pagina con <strong>Safari</strong>.</li>
+          <li>Tocca il pulsante <strong>Condividi</strong> (icona con la freccia verso l’alto).</li>
+          <li>Seleziona <strong>Aggiungi alla schermata Home</strong> e tocca <strong>Aggiungi</strong>.</li>
+        </ol>
+      </article>
+
+      <article class="guide-card" data-platform="android">
+        <div class="guide-card-head">
+          <h3 class="guide-card-title">Android</h3>
+          <span class="platform-badge" hidden>Il tuo dispositivo</span>
+        </div>
+        <p class="guide-card-browser">Chrome · Edge · Samsung Internet</p>
+        <ol class="guide-steps">
+          <li>Premi <strong>Scarica la Web App</strong> qui sopra.</li>
+          <li>In alternativa, apri il menu <strong>⋮</strong> del browser in alto a destra.</li>
+          <li>Tocca <strong>Installa app</strong> (o <strong>Aggiungi a schermata Home</strong>) e conferma.</li>
+        </ol>
+      </article>
+
+      <article class="guide-card" data-platform="desktop">
+        <div class="guide-card-head">
+          <h3 class="guide-card-title">Computer</h3>
+          <span class="platform-badge" hidden>Il tuo dispositivo</span>
+        </div>
+        <p class="guide-card-browser">Chrome · Edge · Safari (macOS)</p>
+        <ol class="guide-steps">
+          <li>Premi <strong>Scarica la Web App</strong> qui sopra oppure l’icona di installazione nella barra degli indirizzi.</li>
+          <li>Su <strong>Safari</strong> (macOS), apri il menu <strong>File → Aggiungi al Dock</strong>.</li>
+          <li>Conferma per avere l’icona tra le tue applicazioni.</li>
+        </ol>
+      </article>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,9 +1,10 @@
-const CACHE_NAME = "voci-dal-corridoio-v1";
+const CACHE_NAME = "voci-dal-corridoio-v2";
 const PRECACHE_PATHS = [
   "./",
   "./giornalino",
   "./podcast",
   "./chi-siamo",
+  "./scarica-app",
   "./static/css/style.css",
   "./static/css/flipbook.css",
   "./static/js/main.js",

@@ -263,14 +263,32 @@
   }
 
   let deferredInstallPrompt = null;
+  let syncPwaUi = null;
+
   window.addEventListener("beforeinstallprompt", (event) => {
     event.preventDefault();
     deferredInstallPrompt = event;
-    const installBtn = document.getElementById("pwa-install-btn");
-    if (installBtn) {
-      installBtn.hidden = false;
+    if (typeof syncPwaUi === "function") {
+      syncPwaUi();
     }
   });
+
+  function isStandaloneMode() {
+    return (
+      window.matchMedia("(display-mode: standalone)").matches ||
+      window.navigator.standalone === true
+    );
+  }
+
+  function detectPlatform() {
+    const ua = navigator.userAgent || "";
+    const isIos =
+      /iPad|iPhone|iPod/i.test(ua) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    if (isIos) return "ios";
+    if (/Android/i.test(ua)) return "android";
+    return "desktop";
+  }
 
   function initPwa() {
     if ("serviceWorker" in navigator) {
@@ -292,30 +310,156 @@
       }
     }
 
-    const installBtn = document.getElementById("pwa-install-btn");
-    if (!installBtn) return;
+    const footerInstallBtn = document.getElementById("pwa-install-btn");
+    const pageInstallBtn = document.getElementById("app-install-btn");
+    const pageInstallLabel = document.getElementById("app-install-label");
+    const pageInstallStatus = document.getElementById("app-install-status");
+    const pageInstalledLinks = document.getElementById("app-installed-links");
+    const platform = detectPlatform();
 
-    if (deferredInstallPrompt) {
-      installBtn.hidden = false;
+    const guideCards = Array.from(document.querySelectorAll(".guide-card[data-platform]"));
+    guideCards.forEach((card) => {
+      const isCurrent = card.getAttribute("data-platform") === platform;
+      card.classList.toggle("is-current-platform", isCurrent);
+      const badge = card.querySelector(".platform-badge");
+      if (badge) {
+        badge.hidden = !isCurrent;
+      }
+    });
+
+    function setPageStatus(text, tone) {
+      if (!pageInstallStatus) return;
+      pageInstallStatus.textContent = text;
+      pageInstallStatus.classList.remove("is-ready", "is-hint", "is-success");
+      if (tone) {
+        pageInstallStatus.classList.add(tone);
+      }
     }
 
-    installBtn.addEventListener("click", () => {
-      if (!deferredInstallPrompt) return;
-      installBtn.disabled = true;
+    function markInstalled(message) {
+      if (footerInstallBtn) {
+        footerInstallBtn.hidden = true;
+      }
+      if (pageInstallBtn) {
+        pageInstallBtn.disabled = true;
+        pageInstallBtn.classList.add("is-installed");
+      }
+      if (pageInstallLabel) {
+        pageInstallLabel.textContent = "Web App installata";
+      }
+      if (pageInstalledLinks) {
+        pageInstalledLinks.hidden = false;
+      }
+      setPageStatus(
+        message || "Stai già usando la Web App di Voci dal corridoio su questo dispositivo.",
+        "is-success"
+      );
+    }
+
+    function highlightPlatformGuide() {
+      const target = document.querySelector(`.guide-card[data-platform="${platform}"]`);
+      if (!target) return;
+      guideCards.forEach((card) => card.classList.remove("is-highlighted"));
+      target.classList.add("is-highlighted");
+      target.scrollIntoView({
+        behavior: reduced ? "auto" : "smooth",
+        block: "nearest",
+      });
+    }
+
+    function triggerNativeInstall(triggerBtn) {
+      if (!deferredInstallPrompt) return false;
       const promptEvent = deferredInstallPrompt;
       deferredInstallPrompt = null;
+
+      if (triggerBtn) triggerBtn.disabled = true;
+      if (pageInstallBtn) pageInstallBtn.disabled = true;
+      if (pageInstallLabel) pageInstallLabel.textContent = "Installazione in corso…";
+
       promptEvent.prompt();
       promptEvent.userChoice
-        .catch(() => {})
+        .then((choice) => {
+          if (choice && choice.outcome === "accepted") {
+            markInstalled(
+              "Installazione avviata! Troverai l’icona di Voci Labriola sul tuo dispositivo."
+            );
+          } else {
+            if (pageInstallBtn) pageInstallBtn.disabled = false;
+            if (pageInstallLabel) pageInstallLabel.textContent = "Scarica la Web App";
+            setPageStatus(
+              "Installazione annullata. Puoi riprovare oppure seguire i passaggi per il tuo dispositivo qui sotto.",
+              "is-hint"
+            );
+          }
+        })
+        .catch(() => {
+          if (pageInstallBtn) pageInstallBtn.disabled = false;
+          if (pageInstallLabel) pageInstallLabel.textContent = "Scarica la Web App";
+        })
         .finally(() => {
-          installBtn.disabled = false;
-          installBtn.hidden = true;
+          if (footerInstallBtn) {
+            footerInstallBtn.disabled = false;
+            footerInstallBtn.hidden = true;
+          }
         });
-    });
+      return true;
+    }
+
+    syncPwaUi = function () {
+      if (isStandaloneMode()) {
+        markInstalled();
+        return;
+      }
+      if (footerInstallBtn) {
+        footerInstallBtn.hidden = !deferredInstallPrompt;
+      }
+      if (pageInstallBtn && !pageInstallBtn.classList.contains("is-installed")) {
+        pageInstallBtn.disabled = false;
+        if (deferredInstallPrompt) {
+          if (pageInstallLabel) pageInstallLabel.textContent = "Scarica la Web App";
+          setPageStatus(
+            "Pronta per l’installazione diretta su questo dispositivo.",
+            "is-ready"
+          );
+        }
+      }
+    };
+
+    syncPwaUi();
+
+    if (footerInstallBtn) {
+      footerInstallBtn.addEventListener("click", () => {
+        triggerNativeInstall(footerInstallBtn);
+      });
+    }
+
+    if (pageInstallBtn) {
+      pageInstallBtn.addEventListener("click", () => {
+        if (isStandaloneMode()) {
+          markInstalled();
+          return;
+        }
+        if (triggerNativeInstall(pageInstallBtn)) {
+          return;
+        }
+
+        const hints = {
+          ios: "Su iPhone e iPad tocca il pulsante Condividi nella barra di Safari e scegli «Aggiungi alla schermata Home».",
+          android:
+            "Apri il menu del browser (⋮) in alto a destra e tocca «Installa app» o «Aggiungi a schermata Home».",
+          desktop:
+            "Usa l’icona di installazione nella barra degli indirizzi del browser (oppure su Safari: File → Aggiungi al Dock).",
+        };
+        setPageStatus(hints[platform] || hints.desktop, "is-hint");
+        highlightPlatformGuide();
+      });
+    }
 
     window.addEventListener("appinstalled", () => {
       deferredInstallPrompt = null;
-      installBtn.hidden = true;
+      markInstalled(
+        "Web App installata con successo! Troverai l’icona di Voci Labriola sul tuo dispositivo."
+      );
     });
   }
 

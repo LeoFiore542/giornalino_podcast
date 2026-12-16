@@ -148,6 +148,11 @@ def chi_siamo():
     )
 
 
+@app.route("/scarica-app")
+def scarica_app():
+    return render_template("scarica_app.html")
+
+
 @app.route("/media/redazione/<path:filename>")
 def media_redazione(filename):
     path = resolve_redazione_photo(filename)

@@ -222,6 +222,7 @@ button {
   font-size: 0.92rem;
   font-weight: 500;
   color: var(--ink-secondary);
+  white-space: nowrap;
   border-radius: var(--radius-sm);
   transition: color 0.18s ease, background 0.18s ease;
 }
@@ -1339,6 +1340,289 @@ main {
   text-decoration-color: currentColor;
 }
 
+/* —— Scarica l'app / Web App —— */
+.app-section {
+  padding-top: 1.75rem;
+  padding-bottom: 2.25rem;
+}
+
+.app-hero-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
+  gap: 1.5rem 2.25rem;
+  align-items: center;
+  padding: clamp(1.35rem, 3vw, 2rem);
+  background: var(--paper-raised);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+}
+
+.app-identity {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.app-icon-frame {
+  width: 5.25rem;
+  height: 5.25rem;
+  flex-shrink: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  box-shadow: var(--shadow-sm);
+  background: var(--ink);
+}
+
+.app-icon-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.app-identity-body {
+  min-width: 0;
+}
+
+.app-kicker {
+  margin: 0 0 0.3rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--emerald);
+}
+
+.app-title {
+  margin: 0 0 0.4rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.55rem, 3vw, 1.95rem);
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+  color: var(--ink);
+}
+
+.app-desc {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--ink-secondary);
+  line-height: 1.55;
+}
+
+.app-action-box {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.7rem;
+  padding-left: 1.75rem;
+  border-left: 1px solid var(--rule);
+}
+
+.app-install-btn {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.85rem 1.35rem;
+  font-size: 0.98rem;
+}
+
+.app-install-btn .btn-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.app-install-btn.is-installed,
+.app-install-btn.is-installed:hover {
+  background: var(--emerald);
+  border-color: var(--emerald);
+  color: #ffffff;
+  cursor: default;
+  transform: none;
+  box-shadow: var(--shadow-sm);
+}
+
+.app-install-btn:disabled:not(.is-installed) {
+  opacity: 0.72;
+  cursor: wait;
+  transform: none;
+}
+
+.app-install-status {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.48;
+  color: var(--ink-muted);
+}
+
+.app-install-status.is-ready {
+  color: var(--emerald);
+  font-weight: 500;
+}
+
+.app-install-status.is-hint {
+  color: var(--ink);
+  padding: 0.65rem 0.8rem;
+  background: var(--paper-tint);
+  border: 1px solid rgba(19, 75, 138, 0.22);
+  border-radius: var(--radius-sm);
+}
+
+.app-install-status.is-success {
+  color: var(--emerald);
+  font-weight: 600;
+  padding: 0.65rem 0.8rem;
+  background: var(--emerald-soft);
+  border: 1px solid rgba(28, 117, 72, 0.25);
+  border-radius: var(--radius-sm);
+}
+
+.app-installed-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.app-installed-links[hidden] {
+  display: none;
+}
+
+.app-benefits {
+  margin-top: 1.5rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.app-benefit-card {
+  padding: 1.15rem 1.25rem;
+  background: var(--paper-raised);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.app-benefit-icon {
+  width: 2.15rem;
+  height: 2.15rem;
+  margin-bottom: 0.7rem;
+  border-radius: var(--radius-sm);
+  background: var(--brand-soft);
+  color: var(--brand);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.app-benefit-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.app-benefit-card h3 {
+  margin: 0 0 0.3rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.16rem;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.app-benefit-card p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--ink-secondary);
+  line-height: 1.5;
+}
+
+.app-guides-section {
+  padding-top: 0.5rem;
+  padding-bottom: clamp(3rem, 8vh, 5rem);
+}
+
+.app-guides-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.guide-card {
+  padding: 1.25rem 1.3rem;
+  background: var(--paper-raised);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.guide-card.is-current-platform {
+  border-color: rgba(19, 75, 138, 0.35);
+}
+
+.guide-card.is-highlighted {
+  border-color: var(--brand);
+  background: var(--paper-tint);
+  box-shadow: 0 0 0 3px rgba(19, 75, 138, 0.14), var(--shadow-md);
+}
+
+.guide-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.2rem;
+}
+
+.guide-card-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.22rem;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.platform-badge {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  padding: 0.14rem 0.45rem;
+  border-radius: 3px;
+  background: var(--brand-soft);
+  color: var(--brand);
+  white-space: nowrap;
+}
+
+.platform-badge[hidden] {
+  display: none;
+}
+
+.guide-card-browser {
+  margin: 0 0 0.85rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+}
+
+.guide-steps {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  color: var(--ink-secondary);
+  line-height: 1.5;
+}
+
+.guide-steps strong {
+  color: var(--ink);
+}
+
 /* —— Legal Pages —— */
 .legal-wrap {
   padding-bottom: clamp(3rem, 8vh, 5rem);
@@ -1567,6 +1851,23 @@ main {
   .media-catalog.is-compact[data-view="grid"] {
     grid-template-columns: 1fr;
   }
+
+  .app-hero-card {
+    grid-template-columns: 1fr;
+    gap: 1.35rem;
+  }
+
+  .app-action-box {
+    padding-left: 0;
+    padding-top: 1.25rem;
+    border-left: none;
+    border-top: 1px solid var(--rule);
+  }
+
+  .app-benefits,
+  .app-guides-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 640px) {
@@ -1588,22 +1889,41 @@ main {
 
   .site-nav {
     width: 100%;
+    flex-wrap: nowrap;
     justify-content: space-between;
-    gap: 0.2rem;
+    gap: 0.15rem;
     padding-top: 0.35rem;
     border-top: 1px solid var(--rule);
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .site-nav::-webkit-scrollbar {
+    display: none;
   }
 
   .site-nav a {
-    flex: 1 1 auto;
+    flex: 0 0 auto;
     justify-content: center;
-    padding: 0.45rem 0.35rem;
-    font-size: 0.88rem;
+    padding: 0.45rem 0.32rem;
+    font-size: 0.8rem;
   }
 
   .site-nav a.is-active::after {
-    left: 0.35rem;
-    right: 0.35rem;
+    left: 0.32rem;
+    right: 0.32rem;
+  }
+
+  .app-identity {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.9rem;
+  }
+
+  .app-icon-frame {
+    width: 4.5rem;
+    height: 4.5rem;
   }
 
   .featured-card {
